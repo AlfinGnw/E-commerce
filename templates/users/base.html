@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Commerce{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #2d5a3d;
+            --secondary-green: #42b549;
+            --light-green: #e8f5e8;
+            --accent-green: #1e7e34;
+            --gradient-green: linear-gradient(135deg, #2d5a3d 0%, #42b549 100%);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            color: var(--primary-green);
+            font-weight: bold;
+            font-size: 24px;
+            text-shadow: 0 2px 4px rgba(45, 90, 61, 0.1);
+        }
+        
+        .search-bar {
+            background-color: #f2f3f5;
+            border-radius: 20px;
+            padding: 8px 15px;
+        }
+        
+        .search-bar input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+        }
+        
+        
+        .section-title {
+            font-weight: bold;
+            margin: 20px 0 15px;
+            font-size: 18px;
+        }
+        
+        .product-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(45, 90, 61, 0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(45, 90, 61, 0.15);
+            border: 2px solid var(--light-green);
+        }
+        
+        .product-image {
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .product-title {
+            font-weight: bold;
+            font-size: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: var(--primary-green);
+            font-size: 16px;
+            text-shadow: 0 1px 2px rgba(45, 90, 61, 0.1);
+        }
+        
+        .discount-badge {
+            background-color: #e74c3c;
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .rating {
+            color: #ffc107;
+            font-size: 12px;
+        }
+        
+        .review-count {
+            color: #6c757d;
+            font-size: 11px;
+            margin-left: 2px;
+        }
+        
+        .sold-count {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .store-name {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .cod-badge {
+            background-color: #17a2b8;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .phantom-section {
+            background: var(--light-green);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(45, 90, 61, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .phantom-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-green);
+        }
+        
+        .address-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .discount-banner {
+            background: var(--gradient-green);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(45, 90, 61, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .discount-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.1; }
+        }
+        
+        .category-item {
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background: white;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(45, 90, 61, 0.1);
+        }
+        
+        .category-item:hover {
+            background: var(--light-green);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(45, 90, 61, 0.15);
+        }
+        
+        .category-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--secondary-green);
+            transition: all 0.3s ease;
+        }
+        
+        .category-item:hover .category-icon {
+            color: var(--primary-green);
+            transform: scale(1.1);
+        }
+        
+        .text-primary {
+            color: var(--secondary-green) !important;
+        }
+        
+        .text-success {
+            color: var(--accent-green) !important;
+        }
+        
+        .section-title {
+            color: var(--primary-green);
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--gradient-green);
+            border-radius: 2px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand logo" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="d-flex w-100">
+                    <div class="search-bar d-flex align-items-center flex-grow-1 me-3">
+                        <i class="fas fa-search text-muted me-2"></i>
+                        <input type="text" id="searchInput" placeholder="Cari di Toko Kami" onkeypress="handleSearchKeypress(event)">
+                        <button type="button" class="btn btn-link p-0 ms-2" onclick="performSearch()">
+                            <i class="fas fa-search text-muted"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <a href="/cart" class="text-dark me-3 position-relative">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCounter" style="display: none;">
+                                0
+                            </span>
+                        </a>
+                        <a href="/orders" class="text-dark me-3" id="ordersLink"><i class="fas fa-box me-1"></i><span class="d-none d-sm-inline">Pesanan Saya</span></a>
+                        <a href="/profile" class="text-dark me-3" id="profileLink"><i class="fas fa-user me-1"></i><span class="d-none d-sm-inline">Profil</span></a>
+                        <a href="#" class="text-dark me-3"><i class="fas fa-bell"></i></a>
+                        <div id="userActions">
+                            <!-- Login/Logout buttons will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            checkUserStatus();
+        });
+
+        function checkUserStatus() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const userActions = document.getElementById('userActions');
+            const ordersLink = document.getElementById('ordersLink');
+            const profileLink = document.getElementById('profileLink');
+            
+            if (token && user.username) {
+                // User is logged in
+                userActions.innerHTML = `
+                    <span class="text-dark me-3">Halo, ${user.username}</span>
+                    <button id="logoutBtn" class="btn btn-outline-danger btn-sm">Logout</button>
+                `;
+                
+                // Update cart counter for logged in user
+                updateCartCounter();
+                
+                // Add logout functionality
+                document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    try {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        localStorage.removeItem('selectedAddressId'); // Clear selected address
+                        localStorage.removeItem('cart'); // Clear any cart data
+                    } catch (err) {}
+                    window.location.href = '/';
+                });
+            } else {
+                // User is not logged in
+                userActions.innerHTML = `
+                    <a href="/login" class="btn btn-outline-success btn-sm me-2">Login</a>
+                    <a href="/register" class="btn btn-success btn-sm">Register</a>
+                `;
+                
+                // Hide cart counter for non-logged in users
+                const cartCounter = document.getElementById('cartCounter');
+                if (cartCounter) {
+                    cartCounter.style.display = 'none';
+                }
+                
+                // Handle orders and profile links for non-logged in users
+                ordersLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Silakan login terlebih dahulu untuk melihat pesanan Anda');
+                    window.location.href = '/login';
+                });
+                
+                profileLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Silakan login terlebih dahulu untuk melihat profil Anda');
+                    window.location.href = '/login';
+                });
+            }
+        }
+        
+        function updateCartCounter() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            fetch('/api/cart', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const counter = document.getElementById('cartCounter');
+                    if (data.total_items > 0) {
+                        counter.textContent = data.total_items;
+                        counter.style.display = 'inline-block';
+                    } else {
+                        counter.style.display = 'none';
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating cart counter:', error));
+        }
+        
+        // Search functionality
+        function handleSearchKeypress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+        
+        function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+            
+            if (query.length === 0) {
+                alert('Masukkan kata kunci pencarian');
+                return;
+            }
+            
+            // Check current page and redirect accordingly
+            const currentPath = window.location.pathname;
+            if (currentPath === '/users' || currentPath.startsWith('/users/')) {
+                window.location.href = `/users?search=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = `/?search=${encodeURIComponent(query)}`;
+            }
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1839 @@
+{% extends "users/base.html" %}
+
+{% block title %}{{ product.name }} - Detail Produk | Tokopedia{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        background-color: transparent;
+        padding: 10px 0;
+        font-size: 14px;
+    }
+    
+    .product-container {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .product-title {
+        font-weight: bold;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+    
+    .rating-sold {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+    
+    .rating {
+        color: #ffc107;
+        margin-right: 10px;
+    }
+    
+    .sold-count {
+        color: #6c757d;
+    }
+    
+    .product-price {
+        font-weight: bold;
+        color: #e74c3c;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+    
+    .option-section {
+        margin-bottom: 20px;
+    }
+    
+    .option-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .option-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .option-btn {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 8px 15px;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .option-btn:hover {
+        border-color: #42b549;
+    }
+    
+    .option-btn.active {
+        border-color: #42b549;
+        background-color: rgba(66, 181, 73, 0.1);
+    }
+    
+    .quantity-section {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .quantity-label {
+        margin-right: 15px;
+        font-weight: bold;
+    }
+    
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    
+    .quantity-btn {
+        background-color: #f8f9fa;
+        border: none;
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+    
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        border: none;
+        padding: 8px 0;
+    }
+    
+    .stock-info {
+        margin-left: 15px;
+        color: #6c757d;
+        font-size: 14px;
+    }
+    
+    .subtotal-section {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding: 15px 0;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .subtotal-label {
+        font-weight: bold;
+    }
+    
+    .subtotal-price {
+        font-weight: bold;
+        color: #e74c3c;
+        font-size: 18px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .btn-buy {
+        flex: 2;
+        background: linear-gradient(135deg, #2d5a3d 0%, #42b549 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.2);
+    }
+    
+    .btn-cart {
+        flex: 1;
+        background-color: white;
+        color: #2d5a3d;
+        border: 2px solid #2d5a3d;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .secondary-actions {
+        display: flex;
+        justify-content: space-around;
+        padding: 15px 0;
+        border-top: 1px solid #eee;
+    }
+    
+    .action-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }
+    
+    .action-icon {
+        font-size: 20px;
+        margin-bottom: 5px;
+        color: #6c757d;
+    }
+    
+    .action-label {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    
+    .store-info {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .store-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .store-logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-right: 15px;
+    }
+    
+    .store-name {
+        font-weight: bold;
+        font-size: 18px;
+    }
+    
+    .store-rating {
+        color: #ffc107;
+        margin-left: auto;
+    }
+    
+    /* Checkout Modal Styles */
+    .section-card {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .section-title {
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .address-section {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .address-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .address-detail {
+        color: #6c757d;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .change-btn {
+        color: #42b549;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .store-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .store-logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+    
+    .store-name {
+        font-weight: bold;
+    }
+    
+    .product-item {
+        display: flex;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .product-item .product-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        margin-right: 15px;
+    }
+    
+    .product-details {
+        flex: 1;
+    }
+    
+    .product-name {
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+    
+    .product-variant {
+        color: #6c757d;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+    
+    .product-price {
+        font-weight: bold;
+        color: #e74c3c;
+    }
+    
+    .protection-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .protection-label {
+        display: flex;
+        align-items: center;
+    }
+    
+    .protection-name {
+        margin-left: 10px;
+    }
+    
+    .protection-price {
+        font-weight: bold;
+        color: #e74c3c;
+    }
+    
+    .shipping-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    
+    .shipping-option.active {
+        border-color: #42b549;
+        background-color: rgba(66, 181, 73, 0.05);
+    }
+    
+    .shipping-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .shipping-name {
+        font-weight: bold;
+    }
+    
+    .shipping-estimate {
+        color: #6c757d;
+        font-size: 12px;
+    }
+    
+    .shipping-price {
+        font-weight: bold;
+        color: #e74c3c;
+    }
+    
+    .insurance-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+    
+    .form-check-input:checked {
+        background-color: #42b549;
+        border-color: #42b549;
+    }
+    
+    .notes-section {
+        margin-top: 15px;
+    }
+    
+    .notes-input {
+        width: 100%;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        resize: vertical;
+    }
+    
+    .summary-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        position: sticky;
+        top: 20px;
+    }
+    
+    .summary-title {
+        font-weight: bold;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .summary-label {
+        color: #6c757d;
+    }
+    
+    .summary-value {
+        font-weight: bold;
+    }
+    
+    .total-section {
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+    
+    .total-label {
+        font-weight: bold;
+        font-size: 16px;
+    }
+    
+    .total-price {
+        font-weight: bold;
+        color: #e74c3c;
+        font-size: 18px;
+    }
+    
+    .pay-button {
+        background-color: #42b549;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 12px;
+        font-weight: bold;
+        width: 100%;
+        margin-top: 15px;
+        cursor: pointer;
+    }
+    
+    .quantity-badge {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+    
+    /* Address Modal Styles */
+    .address-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .address-item:hover {
+        border-color: #42b549;
+        background-color: rgba(66, 181, 73, 0.05);
+    }
+    
+    .address-item.selected {
+        border-color: #42b549;
+        background-color: rgba(66, 181, 73, 0.1);
+    }
+    
+    .address-content {
+        margin-left: 15px;
+        flex: 1;
+    }
+    
+    .address-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+    
+    .address-detail {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.4;
+        margin-bottom: 3px;
+    }
+    
+    .address-phone {
+        color: #999;
+        font-size: 12px;
+    }
+    
+    .address-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .address-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .address-icon {
+        color: #e74c3c;
+        margin-right: 10px;
+    }
+    
+    .address-label {
+        font-weight: bold;
+    }
+    
+    .change-address {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.2);
+    }
+    
+    .btn-buy:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(45, 90, 61, 0.3);
+        background: linear-gradient(135deg, #1e4a2a 0%, #369e3d 100%);
+    }
+    
+    .btn-buy:disabled {
+        background: #6c757d !important;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .btn-cart:hover {
+        background: #2d5a3d;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-cart:disabled {
+        background: #f8f9fa;
+        color: #6c757d;
+        border-color: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    
+    .secondary-actions {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+    
+    .action-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .action-item:hover {
+        color: #2d5a3d;
+    }
+    
+    .action-icon {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+    
+    .action-label {
+        font-size: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/users" class="text-decoration-none">Cari di Toko Kami</a></li>
+        <li class="breadcrumb-item"><a href="/users" class="text-decoration-none">{{ product.store_name[:10] }}...</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name[:20] }}...</li>
+    </ol>
+</nav>
+
+<!-- Address Section -->
+<div class="address-section">
+    <div class="address-header">
+        <i class="fas fa-map-marker-alt address-icon"></i>
+        <span class="address-label">Pilih Alamat Pengirimanmu</span>
+        <span class="change-address" onclick="showAddressModal()">Ubah</span>
+    </div>
+    <div class="address-detail" id="selectedAddress">
+        <div id="defaultAddress" style="display: none;">
+            <!-- Address will be loaded here -->
+        </div>
+        <div id="noAddress">
+            <div class="address-label">Belum ada alamat</div>
+            <div class="address-text">Klik "Ubah" untuk menambahkan alamat pengiriman</div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Container -->
+<div class="product-container">
+    <div class="row">
+        <div id="productData" data-product-id="{{ product.id }}" data-price="{{ product.price }}" data-stock="{{ product.stock }}" hidden></div>
+        <div class="col-md-6">
+            <img src="{{ product.image_url or 'https://via.placeholder.com/500x500' }}" class="product-image" alt="{{ product.name }}">
+            <div class="mt-3">
+                <h5 class="mb-2">Deskripsi Produk</h5>
+                <div class="text-muted" style="white-space: pre-wrap; line-height: 1.6;">
+                    {{ product.description or 'Tidak ada deskripsi produk.' }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h1 class="product-title">{{ product.name }}</h1>
+            
+            <div class="rating-sold">
+                <span class="rating" id="productRating">
+                    <i class="fas fa-star"></i> <span id="averageRating">0</span> (<span id="reviewCount">0</span> rating)
+                </span>
+                <span class="sold-count">Terjual {{ product.get_real_sold_count() }}+</span>
+                <button class="btn btn-sm btn-outline-primary ms-2" onclick="openRatingModal()">
+                    <i class="fas fa-star"></i> Beri Rating
+                </button>
+            </div>
+            
+            <div class="product-price">Rp{{ "{:,}".format(product.price).replace(",", ".") }}</div>
+            
+                <!-- Dynamic Product Variations -->
+                <div id="productVariations">
+                    <!-- Variations will be loaded dynamically here -->
+                </div>
+            
+            <!-- Quantity Section -->
+            <div class="option-title">Atur jumlah dan catatan</div>
+            <div class="quantity-section">
+                <div class="quantity-control">
+                    <button class="quantity-btn" id="minusBtn">-</button>
+                    <input type="text" class="quantity-input" id="quantityInput" value="1">
+                    <button class="quantity-btn" id="plusBtn">+</button>
+                </div>
+                <span class="stock-info">Stok: {{ product.stock }}</span>
+            </div>
+            
+            <!-- Subtotal -->
+            <div class="subtotal-section">
+                <span class="subtotal-label">Subtotal</span>
+                <span class="subtotal-price" id="subtotalPrice">Rp{{ "{:,}".format(product.price).replace(",", ".") }}</span>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn-buy" onclick="openCheckoutModal()">Beli Langsung</button>
+                <button class="btn-cart" onclick="addToCart()">+ Keranjang</button>
+            </div>
+            
+            <!-- Secondary Actions -->
+            <div class="secondary-actions">
+                <div class="action-item">
+                    <i class="fas fa-share-alt action-icon"></i>
+                    <span class="action-label">Share</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedVariations = {};
+    const __dataEl = document.getElementById('productData');
+    const basePrice = Number((__dataEl && __dataEl.dataset && __dataEl.dataset.price) || 0);
+    
+    // Get stock with fallback to template stock value
+    let stockValue = (__dataEl && __dataEl.dataset && __dataEl.dataset.stock) || '{{ product.stock or 0 }}';
+    const maxStock = parseInt(stockValue, 10) || 0;
+    
+    const productId = parseInt((__dataEl && __dataEl.dataset && __dataEl.dataset.productId) || 0, 10);
+    
+    // Debug: log initial values (remove in production)
+    console.log('Product stock:', maxStock);
+    let selectedAddressId = null;
+    
+    // Load product variations on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadProductVariations();
+        setupQuantityControls();
+        loadReviews();
+        loadUserDefaultAddress(); // Load user's default address
+        
+        // Delay enforceStockUI to ensure all elements are ready
+        setTimeout(() => {
+            enforceStockUI();
+        }, 100);
+    });
+    
+    function loadUserDefaultAddress() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            // User not logged in, show default placeholder
+            return;
+        }
+        
+        fetch('/api/user/addresses', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.addresses.length > 0) {
+                // Check if user has previously selected an address
+                const savedAddressId = localStorage.getItem('selectedAddressId');
+                let targetAddr;
+                
+                if (savedAddressId) {
+                    // Find previously selected address - make sure it belongs to current user
+                    targetAddr = data.addresses.find(addr => addr.id == savedAddressId);
+                    if (targetAddr) {
+                        console.log('Found saved address ID:', savedAddressId);
+                    } else {
+                        // Address ID doesn't belong to current user, clear it
+                        localStorage.removeItem('selectedAddressId');
+                        console.log('Cleared invalid address ID:', savedAddressId);
+                    }
+                }
+                
+                // Fallback to default address or first one
+                if (!targetAddr) {
+                    targetAddr = data.addresses.find(addr => addr.is_default) || data.addresses[0];
+                }
+                
+                selectedAddressId = targetAddr.id;
+                
+                // Update main page address display
+                const addressElement = document.getElementById('defaultAddress');
+                const noAddressElement = document.getElementById('noAddress');
+                
+                if (addressElement && noAddressElement) {
+                    addressElement.innerHTML = `
+                        <div class="address-label">${targetAddr.label} - ${targetAddr.recipient_name}</div>
+                        <div class="address-text">${targetAddr.address}, ${targetAddr.city}, ${targetAddr.province} ${targetAddr.postal_code}</div>
+                    `;
+                    addressElement.style.display = 'block';
+                    noAddressElement.style.display = 'none';
+                }
+                
+                console.log('Loaded user address:', targetAddr.label, '-', targetAddr.recipient_name);
+            } else {
+                // No addresses found - show no address message
+                const addressElement = document.getElementById('defaultAddress');
+                const noAddressElement = document.getElementById('noAddress');
+                
+                if (addressElement && noAddressElement) {
+                    addressElement.style.display = 'none';
+                    noAddressElement.style.display = 'block';
+                }
+                
+                console.log('No addresses found for user');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading user address:', error);
+            // Keep the existing placeholder address
+        });
+    }
+    
+    function loadProductVariations() {
+        // productId is available from dataset
+        
+        fetch(`/api/product/${productId}/variations`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.variations.length > 0) {
+                    displayVariations(data.variations);
+                } else {
+                    // If no variations, show default message
+                    document.getElementById('productVariations').innerHTML = 
+                        '<div class="option-section"><div class="option-title">Tidak ada variasi tersedia</div></div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading variations:', error);
+                document.getElementById('productVariations').innerHTML = 
+                    '<div class="option-section"><div class="option-title">Tidak ada variasi tersedia</div></div>';
+            });
+    }
+    
+    function displayVariations(variations) {
+        const container = document.getElementById('productVariations');
+        let html = '';
+        
+        variations.forEach((variation, index) => {
+            const firstOption = variation.variation_options[0];
+            selectedVariations[variation.id] = firstOption;
+            
+            html += `
+                <div class="option-section">
+                    <div class="option-title">Pilih ${variation.variation_name}: ${firstOption}</div>
+                    <div class="option-buttons">
+                        ${variation.variation_options.map((option, optionIndex) => 
+                            `<button class="option-btn ${optionIndex === 0 ? 'active' : ''}" 
+                                     data-variation-id="${variation.id}" 
+                                     data-option="${option}">${option}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+        
+        // Add event listeners to option buttons
+        container.querySelectorAll('.option-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const variationId = this.dataset.variationId;
+                const option = this.dataset.option;
+                
+                // Remove active class from all buttons in this variation group
+                const parentSection = this.closest('.option-section');
+                parentSection.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Update selected variation
+                selectedVariations[variationId] = option;
+                
+                // Update option title
+                const optionTitle = parentSection.querySelector('.option-title');
+                const baseText = optionTitle.textContent.split(':')[0];
+                optionTitle.textContent = `${baseText}: ${option}`;
+                
+                // Update quantity label
+                updateQuantityLabel();
+                updateSubtotal();
+            });
+        });
+    }
+    
+    function updateQuantityLabel() {
+        const selectedOptions = Object.values(selectedVariations);
+        const quantityLabel = document.querySelector('.quantity-label');
+        if (quantityLabel) {
+            quantityLabel.textContent = selectedOptions.join(', ');
+        }
+    }
+    
+    function setupQuantityControls() {
+        const quantityInput = document.getElementById('quantityInput');
+        const minusBtn = document.getElementById('minusBtn');
+        const plusBtn = document.getElementById('plusBtn');
+        
+        if (minusBtn) {
+            minusBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                    updateSubtotal();
+                }
+                enforceStockUI();
+            });
+        }
+        
+        if (plusBtn) {
+            plusBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                if (maxStock > 0 && currentValue < maxStock) {
+                    quantityInput.value = currentValue + 1;
+                }
+                updateSubtotal();
+                enforceStockUI();
+            });
+        }
+        
+        if (quantityInput) {
+            quantityInput.addEventListener('change', function() {
+                let val = parseInt(quantityInput.value) || 1;
+                if (val < 1) val = 1;
+                if (maxStock > 0 && val > maxStock) val = maxStock;
+                quantityInput.value = val;
+                updateSubtotal();
+                enforceStockUI();
+            });
+        }
+    }
+    
+    function enforceStockUI() {
+        const quantityInput = document.getElementById('quantityInput');
+        const minusBtn = document.getElementById('minusBtn');
+        const plusBtn = document.getElementById('plusBtn');
+        const buyBtn = document.querySelector('.btn-buy');
+        const cartBtn = document.querySelector('.btn-cart');
+        
+        // Disable actions if no stock (only when stock is 0 or negative)
+        const noStock = maxStock <= 0;
+        console.log('Stock check - maxStock:', maxStock, 'noStock:', noStock);
+        
+        if (buyBtn) {
+            buyBtn.disabled = noStock;
+        }
+        if (cartBtn) {
+            cartBtn.disabled = noStock;
+        }
+        if (quantityInput) {
+            if (noStock) {
+                quantityInput.value = 0;
+            } else {
+                // Clamp within 1..maxStock
+                let q = parseInt(quantityInput.value) || 1;
+                if (q < 1) q = 1;
+                if (maxStock > 0 && q > maxStock) q = maxStock;
+                quantityInput.value = q;
+            }
+        }
+        if (minusBtn) minusBtn.disabled = noStock || parseInt(quantityInput.value) <= 1;
+        if (plusBtn) plusBtn.disabled = noStock || (maxStock > 0 && parseInt(quantityInput.value) >= maxStock);
+    }
+    
+    function updateSubtotal() {
+        const quantityInput = document.getElementById('quantityInput');
+        if (quantityInput) {
+            const quantity = parseInt(quantityInput.value) || 1;
+            const subtotal = basePrice * quantity;
+            const formattedPrice = subtotal.toLocaleString('id-ID').replace(/,/g, '.');
+            const subtotalElement = document.getElementById('subtotalPrice');
+            if (subtotalElement) {
+                subtotalElement.textContent = `Rp${formattedPrice}`;
+            }
+        }
+    }
+    
+    function buyNow() {
+        alert('Fitur Beli Langsung akan diimplementasikan');
+    }
+    
+    function addToCart() {
+        const quantity = parseInt(document.getElementById('quantityInput').value) || 1;
+        if (maxStock <= 0) {
+            alert('Stok habis. Tidak dapat menambahkan ke keranjang.');
+            return;
+        }
+        if (quantity > maxStock) {
+            alert('Jumlah melebihi stok tersedia.');
+            return;
+        }
+        
+        const cartData = {
+            product_id: productId,
+            quantity: quantity,
+            selected_variations: selectedVariations
+        };
+        
+        fetch('/api/cart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(cartData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Produk berhasil ditambahkan ke keranjang');
+                updateCartCounter();
+                // Redirect to cart page
+                window.location.href = '/cart';
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat menambahkan ke keranjang');
+        });
+    }
+    
+    // Checkout Modal
+    function openCheckoutModal() {
+        console.log('openCheckoutModal called');
+        
+        // Check if user is logged in
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Silakan login terlebih dahulu');
+            window.location.href = '/login';
+            return;
+        }
+        
+        // Check stock
+        if (maxStock <= 0) {
+            alert('Stok habis. Tidak dapat melakukan checkout.');
+            return;
+        }
+        
+        // Validate variations if any exist
+        const variations = document.querySelectorAll('[data-variation-type]');
+        if (variations.length > 0) {
+            console.log('Checking variations...');
+            const selectedVariations = {};
+            
+            for (let variation of variations) {
+                const type = variation.dataset.variationType;
+                const selected = variation.querySelector('input[type="radio"]:checked');
+                if (!selected) {
+                    alert(`Silakan pilih ${type} terlebih dahulu`);
+                    return;
+                }
+                selectedVariations[type] = selected.value;
+            }
+            console.log('Variations validated:', selectedVariations);
+        }
+        
+        const qty = parseInt(document.getElementById('quantityInput').value) || 1;
+        if (qty > maxStock) {
+            alert('Jumlah melebihi stok tersedia.');
+            return;
+        }
+        
+        console.log('All checks passed, creating modal...');
+        const subtotal = basePrice * qty;
+        const addressText = document.getElementById('defaultAddress')?.innerText?.trim() || '';
+        const modalHtml = `
+            <div class="modal fade" id="checkoutModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Checkout</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-lg-8">
+                                    <div class="section-card">
+                                        <div class="section-title">Alamat Pengiriman</div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6">
+                                                <input type="text" class="form-control" id="buyerName" placeholder="Nama Pemesan" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <input type="text" class="form-control" id="buyerPhone" placeholder="No. HP" required>
+                                            </div>
+                                        </div>
+                                        <textarea class="form-control" id="checkoutAddress" rows="3">${addressText}</textarea>
+                                    </div>
+                                    <div class="section-card">
+                                        <div class="section-title">Catatan</div>
+                                        <textarea class="form-control" id="checkoutNotes" rows="3" placeholder="Catatan untuk penjual (opsional)"></textarea>
+                                    </div>
+                                    <div class="section-card">
+                                        <div class="section-title">Metode Pembayaran</div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" name="payMethod" id="payCOD" value="COD" checked>
+                                            <label class="form-check-label" for="payCOD">Bayar di Tempat (COD)</label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="radio" name="payMethod" id="payTransfer" value="Transfer">
+                                            <label class="form-check-label" for="payTransfer">Transfer Bank</label>
+                                        </div>
+                                        <div id="transferInfo" style="display:none;">
+                                            <div class="alert alert-info">
+                                                Transfer ke: <b>BSI 7189836831</b> (a.n. Toko)
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label">Upload Bukti Pembayaran</label>
+                                                <input type="file" class="form-control" id="paymentProof" accept="image/*">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="summary-section">
+                                        <div class="summary-title">Ringkasan</div>
+                                        <div class="summary-item">
+                                            <span class="summary-label">Harga</span>
+                                            <span>Rp${(basePrice).toLocaleString('id-ID').replace(/,/g,'.')}</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <span class="summary-label">Jumlah</span>
+                                            <span id="checkoutQty">${qty}</span>
+                                        </div>
+                                        <div class="total-section">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="total-label">Total</span>
+                                                <span class="total-price" id="checkoutTotal">Rp${subtotal.toLocaleString('id-ID').replace(/,/g,'.')}</span>
+                                            </div>
+                                            <button type="button" class="pay-button mt-3" id="confirmCheckoutBtn">Bayar Sekarang</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        if (!document.getElementById('checkoutModal')) {
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+        setTimeout(() => {
+            const payCOD = document.getElementById('payCOD');
+            const payTransfer = document.getElementById('payTransfer');
+            const transferInfo = document.getElementById('transferInfo');
+            const qtyEl = document.getElementById('checkoutQty');
+            const totalEl = document.getElementById('checkoutTotal');
+            function recalc() {
+                const q = parseInt(document.getElementById('quantityInput').value)||1;
+                qtyEl.textContent = q;
+                totalEl.textContent = 'Rp'+(basePrice*q).toLocaleString('id-ID').replace(/,/g,'.');
+            }
+            document.getElementById('quantityInput').addEventListener('change', recalc);
+            document.getElementById('minusBtn')?.addEventListener('click', ()=>setTimeout(recalc,0));
+            document.getElementById('plusBtn')?.addEventListener('click', ()=>setTimeout(recalc,0));
+            payCOD.addEventListener('change', ()=> transferInfo.style.display = 'none');
+            payTransfer.addEventListener('change', ()=> transferInfo.style.display = 'block');
+            document.getElementById('confirmCheckoutBtn').onclick = submitCheckout;
+        },0);
+        const modal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+        modal.show();
+    }
+
+    function submitCheckout() {
+        const q = parseInt(document.getElementById('quantityInput').value)||1;
+        let shippingAddress = (document.getElementById('checkoutAddress').value||'').trim();
+        if (!shippingAddress) {
+            const da = document.getElementById('defaultAddress');
+            shippingAddress = (da && da.innerText ? da.innerText.trim() : '');
+        }
+        const notes = document.getElementById('checkoutNotes').value.trim();
+        const method = document.getElementById('payTransfer').checked ? 'Transfer' : 'COD';
+        const buyerName = document.getElementById('buyerName').value.trim();
+        const buyerPhone = document.getElementById('buyerPhone').value.trim();
+        const productId = {{ product.id }};
+        const token = localStorage.getItem('token');
+        if (method === 'Transfer') {
+            const fd = new FormData();
+            fd.append('product_id', productId);
+            fd.append('quantity', q);
+            fd.append('shipping_address', shippingAddress);
+            fd.append('notes', notes);
+            fd.append('payment_method', method);
+            fd.append('buyer_name', buyerName);
+            fd.append('phone', buyerPhone);
+            fd.append('selected_variations', JSON.stringify(selectedVariations || {}));
+            const proof = document.getElementById('paymentProof').files[0];
+            if (proof) fd.append('payment_proof', proof);
+            fetch('/api/checkout', { method: 'POST', body: fd, headers: token ? { 'Authorization': `Bearer ${token}` } : {} })
+                .then(r=>r.json()).then(doneCheckout).catch(()=>alert('Gagal checkout'));
+        } else {
+            fetch('/api/checkout', {
+                method: 'POST',
+                headers: Object.assign({'Content-Type':'application/json'}, token ? { 'Authorization': `Bearer ${token}` } : {}),
+                body: JSON.stringify({ product_id: productId, quantity: q, shipping_address: shippingAddress, notes, payment_method: method, buyer_name: buyerName, phone: buyerPhone, selected_variations: selectedVariations || {} })
+            }).then(r=>r.json()).then(doneCheckout).catch(()=>alert('Gagal checkout'));
+        }
+    }
+
+    function doneCheckout(resp) {
+        if (resp && resp.success) {
+            try { bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide(); } catch(_){}
+            const totalStr = resp.order.total_amount.toLocaleString('id-ID');
+            Swal.fire({
+                icon: 'success',
+                title: 'Checkout Berhasil',
+                html: `ID Pesanan: <b>${resp.order.id}</b><br/>Total: <b>Rp${totalStr}</b>`,
+                confirmButtonText: 'Pesanan Saya',
+                showDenyButton: true,
+                denyButtonText: 'Beranda',
+            }).then(result => {
+                if (result.isConfirmed) {
+                    window.location.href = '/orders';
+                } else if (result.isDenied) {
+                    window.location.href = '/';
+                }
+            });
+        } else {
+            Swal.fire({ icon: 'error', title: 'Checkout gagal', text: resp.error || 'Terjadi kesalahan' });
+        }
+    }
+    
+    function showAddressModal() {
+        // Create address modal with add form
+        const addressModal = `
+            <div class="modal fade" id="addressModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Pilih Alamat Pengiriman</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <div class="address-list" id="addressList">
+                                        <!-- Addresses will be loaded here -->
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <h6 class="m-0">Tambah Alamat Baru</h6>
+                                                <button class="btn btn-sm btn-outline-secondary" type="button" onclick="showAddAddressForm()">Reset</button>
+                                            </div>
+                                            <form id="addAddressForm" class="needs-validation" novalidate>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Label</label>
+                                                    <input type="text" class="form-control" name="label" placeholder="Rumah / Kantor" required>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Nama Penerima</label>
+                                                    <input type="text" class="form-control" name="recipient_name" required>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Telepon</label>
+                                                    <input type="text" class="form-control" name="phone" required>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Alamat Lengkap</label>
+                                                    <textarea class="form-control" name="address" rows="2" required></textarea>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-2">
+                                                        <label class="form-label">Kota</label>
+                                                        <input type="text" class="form-control" name="city" required>
+                                                    </div>
+                                                    <div class="col-md-6 mb-2">
+                                                        <label class="form-label">Provinsi</label>
+                                                        <input type="text" class="form-control" name="province" required>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Kode Pos</label>
+                                                    <input type="text" class="form-control" name="postal_code" required>
+                                                </div>
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox" id="isDefaultChk">
+                                                    <label class="form-check-label" for="isDefaultChk">Jadikan sebagai alamat utama</label>
+                                                </div>
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    <i class="fas fa-save me-1"></i> Simpan Alamat
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add modal to body if not exists
+        if (!document.getElementById('addressModal')) {
+            document.body.insertAdjacentHTML('beforeend', addressModal);
+        }
+        
+        // Hook submit handler when modal is inserted
+        setTimeout(() => {
+            const form = document.getElementById('addAddressForm');
+            if (form) {
+                form.addEventListener('submit', handleAddAddressSubmit);
+            }
+        }, 0);
+        
+        // Load addresses with saved selection
+        const savedAddressId = localStorage.getItem('selectedAddressId');
+        loadAddresses(savedAddressId ? parseInt(savedAddressId) : null);
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('addressModal'));
+        modal.show();
+    }
+    
+    function loadAddresses(preselectId = null) {
+        const token = localStorage.getItem('token');
+        fetch('/api/user/addresses', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayAddresses(data.addresses, preselectId);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading addresses:', error);
+            // Show empty address list for new users
+            displayAddresses([]);
+        });
+    }
+    
+    function displayAddresses(addresses, preselectId = null) {
+        const container = document.getElementById('addressList');
+        let html = '';
+        
+        addresses.forEach(address => {
+            const isSelected = preselectId ? (address.id === preselectId) : (address.is_default === true);
+            html += `
+                <div class="address-item ${isSelected ? 'selected' : ''}" onclick="selectAddress(${address.id})">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="address" value="${address.id}" ${isSelected ? 'checked' : ''}>
+                    </div>
+                    <div class="address-content">
+                        <div class="address-label">${address.label} - ${address.recipient_name}</div>
+                        <div class="address-detail">${address.address}, ${address.city}, ${address.province} ${address.postal_code}</div>
+                        <div class="address-phone">${address.phone}</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+    
+    function selectAddress(addressId) {
+        // Update radio button
+        document.querySelector(`input[value="${addressId}"]`).checked = true;
+        
+        // Update selected address display
+        const addressItem = document.querySelector(`input[value="${addressId}"]`).closest('.address-item');
+        const addressLabel = addressItem.querySelector('.address-label').textContent;
+        const addressDetail = addressItem.querySelector('.address-detail').textContent;
+        
+        document.getElementById('defaultAddress').innerHTML = `
+            <div class="address-label">${addressLabel}</div>
+            <div class="address-text">${addressDetail}</div>
+        `;
+        
+        // Save selected address to localStorage
+        selectedAddressId = addressId;
+        localStorage.setItem('selectedAddressId', addressId);
+        
+        console.log('Address selected and saved:', addressLabel);
+        
+        // Close modal
+        bootstrap.Modal.getInstance(document.getElementById('addressModal')).hide();
+    }
+
+    function handleAddAddressSubmit(e) {
+        e.preventDefault();
+        const form = e.target;
+        const token = localStorage.getItem('token');
+        
+        // Check if user is logged in
+        if (!token) {
+            alert('Silakan login terlebih dahulu untuk menyimpan alamat');
+            window.location.href = '/login';
+            return;
+        }
+        
+        const data = Object.fromEntries(new FormData(form));
+        const payload = {
+            label: data.label,
+            recipient_name: data.recipient_name,
+            phone: data.phone,
+            address: data.address,
+            city: data.city,
+            province: data.province,
+            postal_code: data.postal_code,
+            is_default: document.getElementById('isDefaultChk').checked
+        };
+        fetch('/api/user/addresses', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => {
+            if (response.status === 401) {
+                alert('Sesi Anda telah berakhir. Silakan login kembali.');
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+                return;
+            }
+            return response.json();
+        })
+        .then(resp => {
+            if (resp && resp.success) {
+                selectedAddressId = resp.address.id;
+                localStorage.setItem('selectedAddressId', selectedAddressId);
+                loadAddresses(selectedAddressId);
+                // Reflect selection in main page
+                document.getElementById('defaultAddress').innerHTML = `
+                    <div class="address-label">${payload.label} - ${payload.recipient_name}</div>
+                    <div class="address-text">${payload.address}, ${payload.city}, ${payload.province} ${payload.postal_code}</div>
+                `;
+                document.getElementById('defaultAddress').style.display = 'block';
+                document.getElementById('noAddress').style.display = 'none';
+                form.reset();
+                alert('Alamat berhasil disimpan!');
+            } else if (resp) {
+                alert(resp.error || 'Gagal menyimpan alamat');
+            }
+        })
+        .catch(err => {
+            console.error('Error saving address:', err);
+            alert('Terjadi kesalahan saat menyimpan alamat');
+        });
+    }
+
+    // Rating system
+    function loadReviews() {
+        fetch(`/api/product/{{ product.id }}/reviews`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('averageRating').textContent = (data.average_rating || 0).toString();
+                    document.getElementById('reviewCount').textContent = (data.total_reviews || 0).toString();
+                }
+            })
+            .catch(() => {});
+    }
+
+    function openRatingModal() {
+        const modalHtml = `
+            <div class="modal fade" id="ratingModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Beri Rating Produk</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="text-center mb-3" id="starGroup">
+                                ${[1,2,3,4,5].map(n => `<i class=\"fas fa-star\" data-val=\"${n}\" style=\"font-size:28px;color:#ddd;cursor:pointer;margin:0 4px;\"></i>`).join('')}
+                            </div>
+                            <textarea class="form-control" id="reviewText" rows="3" placeholder="Tulis ulasan (opsional)"></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="button" class="btn btn-primary" id="submitRatingBtn">Kirim</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        if (!document.getElementById('ratingModal')) {
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+        setTimeout(() => {
+            let current = 0;
+            const group = document.getElementById('starGroup');
+            const paint = () => {
+                group.querySelectorAll('i').forEach((el, idx) => {
+                    el.style.color = (idx < current) ? '#ffc107' : '#ddd';
+                });
+            };
+            group.querySelectorAll('i').forEach(el => {
+                el.addEventListener('mouseenter', () => { current = parseInt(el.dataset.val); paint(); });
+                el.addEventListener('click', () => { current = parseInt(el.dataset.val); paint(); });
+                el.addEventListener('mouseleave', () => { paint(); });
+            });
+            document.getElementById('submitRatingBtn').onclick = function() {
+                if (!current) { alert('Pilih jumlah bintang (1-5)'); return; }
+                const payload = { rating: current, review_text: document.getElementById('reviewText').value || '' };
+                fetch(`/api/product/{{ product.id }}/reviews`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        bootstrap.Modal.getInstance(document.getElementById('ratingModal')).hide();
+                        loadReviews();
+                    } else {
+                        alert(data.error || 'Gagal menyimpan rating');
+                    }
+                })
+                .catch(() => alert('Terjadi kesalahan saat menyimpan rating'));
+            };
+        }, 0);
+        const modal = new bootstrap.Modal(document.getElementById('ratingModal'));
+        modal.show();
+    }
+    
+    function showRatingModal() {
+        const rating = prompt('Berikan rating 1-5 untuk produk ini:');
+        if (rating && rating >= 1 && rating <= 5) {
+            const reviewText = prompt('Tambahkan review (opsional):');
+            
+            const reviewData = {
+                rating: parseInt(rating),
+                review_text: reviewText || ''
+            };
+            
+            fetch(`/api/product/{{ product.id }}/reviews`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(reviewData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Rating berhasil disimpan!');
+                    loadProductReviews();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menyimpan rating');
+            });
+        }
+    }
+    
+    function showCartModal() {
+        // For demo purposes, show cart items
+        fetch('/api/cart')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let cartContent = 'Keranjang Anda:\n\n';
+                data.cart_items.forEach(item => {
+                    cartContent += `• ${item.product.name}\n`;
+                    cartContent += `  Qty: ${item.quantity}\n`;
+                    cartContent += `  Harga: Rp${item.product.price.toLocaleString('id-ID')}\n\n`;
+                });
+                alert(cartContent);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat memuat keranjang');
+        });
+    }
+    
+    function showCheckoutModal() {
+        // Create checkout modal content
+        const checkoutContent = `
+            <div class="modal fade" id="checkoutModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Checkout</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <!-- Address Section -->
+                                    <div class="section-card">
+                                        <div class="section-title">
+                                            <span>Alamat Pengiriman</span>
+                                            <a href="#" class="change-btn">Ganti</a>
+                                        </div>
+                                        <div class="address-section">
+                                            <div class="address-label">Rumah - Phantom No Baka</div>
+                                            <div class="address-detail">
+                                                Blang Pulo, depan Masjid Al Munawwarah, Muara Satu, Kota Lhoksoumave, D.I. Aceh, 6282273341870
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Store & Product Section -->
+                                    <div class="section-card">
+                                        <div class="store-header">
+                                            <img src="https://via.placeholder.com/30x30" class="store-logo" alt="Store Logo">
+                                            <div class="store-name">{{ product.store_name or 'SKYTECH STORE ID' }}</div>
+                                        </div>
+                                        
+                                        <div class="product-item">
+                                            <img src="{{ product.image_url or 'https://via.placeholder.com/60x60' }}" class="product-image" alt="{{ product.name }}">
+                                            <div class="product-details">
+                                                <div class="product-name">{{ product.name }}</div>
+                                                <div class="product-variant" id="checkoutVariations">256GB, 8GB</div>
+                                                <div class="product-price">Rp{{ "{:,}".format(product.price).replace(",", ".") }}</div>
+                                            </div>
+                                            <div class="quantity-badge" id="checkoutQuantity">1</div>
+                                        </div>
+                                        
+                                        <!-- Protection -->
+                                        <div class="protection-item">
+                                            <div class="protection-label">
+                                                <input class="form-check-input" type="checkbox" id="protection" checked>
+                                                <label class="protection-name" for="protection">Proteksi Gadget Ekstra 12 bulan</label>
+                                            </div>
+                                            <div class="protection-price">Rp71.500</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Shipping Section -->
+                                    <div class="section-card">
+                                        <div class="section-title">Pilih Pengiriman</div>
+                                        
+                                        <div class="shipping-option active">
+                                            <div class="shipping-info">
+                                                <div class="shipping-name">Regular</div>
+                                                <div class="shipping-estimate">JNE - Estimasi tiba 19 Oct</div>
+                                            </div>
+                                            <div class="shipping-price">Rp252.000</div>
+                                        </div>
+                                        
+                                        <!-- Insurance -->
+                                        <div class="insurance-option">
+                                            <div class="protection-label">
+                                                <input class="form-check-input" type="checkbox" id="insurance" checked>
+                                                <label class="protection-name" for="insurance">Pakai Asuransi Pengiriman</label>
+                                            </div>
+                                            <div class="protection-price">Rp55.300</div>
+                                        </div>
+                                        
+                                        <!-- Notes -->
+                                        <div class="notes-section">
+                                            <div class="section-title">Kasih Catatan</div>
+                                            <textarea class="notes-input" rows="3" placeholder="Contoh: Warna biru, size M"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Order Summary -->
+                                <div class="col-md-4">
+                                    <div class="summary-section">
+                                        <div class="summary-title">Cek ringkasan transaksimu, yuk</div>
+                                        
+                                        <div class="summary-item">
+                                            <div class="summary-label">Total Harga (1 Barang)</div>
+                                            <div class="summary-value">Rp{{ "{:,}".format(product.price).replace(",", ".") }}</div>
+                                        </div>
+                                        
+                                        <div class="summary-item">
+                                            <div class="summary-label">Total Ongkos Kirim</div>
+                                            <div class="summary-value">Rp252.000</div>
+                                        </div>
+                                        
+                                        <div class="summary-item">
+                                            <div class="summary-label">Total Asuransi Pengiriman</div>
+                                            <div class="summary-value">Rp55.300</div>
+                                        </div>
+                                        
+                                        <div class="total-section">
+                                            <div class="summary-item">
+                                                <div class="total-label">Total Tagihan</div>
+                                                <div class="total-price" id="checkoutTotal">Rp9.328.800</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <button class="pay-button" onclick="processPayment()">Bayar Sekarang</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add modal to body if not exists
+        if (!document.getElementById('checkoutModal')) {
+            document.body.insertAdjacentHTML('beforeend', checkoutContent);
+        }
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+        modal.show();
+        
+        // Update checkout content with current selections
+        updateCheckoutContent();
+    }
+    
+    function updateCheckoutContent() {
+        const selectedOptions = Object.values(selectedVariations);
+        const quantity = parseInt(document.getElementById('quantityInput').value) || 1;
+        
+        document.getElementById('checkoutVariations').textContent = selectedOptions.join(', ');
+        document.getElementById('checkoutQuantity').textContent = quantity;
+        
+        // Calculate total
+        const productPrice = {{ product.price }};
+        const protectionPrice = 71500;
+        const shippingPrice = 252000;
+        const insurancePrice = 55300;
+        const total = (productPrice * quantity) + protectionPrice + shippingPrice + insurancePrice;
+        
+        document.getElementById('checkoutTotal').textContent = `Rp${total.toLocaleString('id-ID')}`;
+    }
+    
+    function processPayment() {
+        alert('Fitur pembayaran akan diimplementasikan. Terima kasih!');
+        bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide();
+    }
+    
+    function updateCartCounter() {
+        fetch('/api/cart')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const counter = document.getElementById('cartCounter');
+                if (data.total_items > 0) {
+                    counter.textContent = data.total_items;
+                    counter.style.display = 'block';
+                } else {
+                    counter.style.display = 'none';
+                }
+            }
+        })
+        .catch(error => console.error('Error updating cart counter:', error));
+    }
+    
+    function loadProductReviews() {
+        fetch(`/api/product/{{ product.id }}/reviews`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('averageRating').textContent = data.average_rating;
+                document.getElementById('reviewCount').textContent = data.total_reviews;
+            }
+        })
+        .catch(error => console.error('Error loading reviews:', error));
+    }
+    
+    // Validate variations before purchase (integrated into openCheckoutModal)
+    
+    // Add to cart function
+    function addToCart() {
+        console.log('addToCart called');
+        
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Silakan login terlebih dahulu');
+            window.location.href = '/login';
+            return;
+        }
+        
+        // Validate variations if any exist
+        const variationElements = document.querySelectorAll('[data-variation-type]');
+        const selectedVariations = {};
+        
+        if (variationElements.length > 0) {
+            for (let variation of variationElements) {
+                const type = variation.dataset.variationType;
+                const selected = variation.querySelector('input[type="radio"]:checked');
+                if (!selected) {
+                    alert(`Silakan pilih ${type} terlebih dahulu`);
+                    return;
+                }
+                selectedVariations[type] = selected.value;
+            }
+        }
+        
+        const quantity = parseInt(document.getElementById('quantityInput').value) || 1;
+        const productId = document.getElementById('productData').dataset.productId;
+        
+        const payload = {
+            product_id: parseInt(productId),
+            quantity: quantity,
+            variations: selectedVariations
+        };
+        
+        fetch('/api/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Produk berhasil ditambahkan ke keranjang!');
+                updateCartCounter();
+            } else {
+                alert(data.message || 'Gagal menambahkan ke keranjang');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat menambahkan ke keranjang');
+        });
+    }
+    
+    // This function is duplicate and should be removed
+
+    // Load cart counter and reviews on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCartCounter();
+        loadProductReviews();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,476 @@
+{% extends "users/base.html" %}
+
+{% block title %}Profil Saya - E-Commerce{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.1);
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+    
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--light-green);
+    }
+    
+    .profile-photo-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+    
+    .profile-photo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--light-green);
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.2);
+    }
+    
+    .default-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--gradient-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 48px;
+        border: 4px solid var(--light-green);
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.2);
+    }
+    
+    .photo-upload-btn {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--secondary-green);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .photo-upload-btn:hover {
+        background: var(--primary-green);
+        transform: scale(1.1);
+    }
+    
+    .profile-info {
+        text-align: center;
+    }
+    
+    .profile-username {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--primary-green);
+        margin-bottom: 5px;
+    }
+    
+    .profile-email {
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+    
+    .transaction-badge {
+        background: var(--gradient-green);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+        display: inline-block;
+    }
+    
+    .form-section {
+        margin-bottom: 25px;
+    }
+    
+    .section-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--primary-green);
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--light-green);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-green);
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: var(--secondary-green);
+        box-shadow: 0 0 0 0.2rem rgba(66, 181, 73, 0.25);
+    }
+    
+    .btn-primary {
+        background: var(--gradient-green);
+        border: none;
+        border-radius: 10px;
+        padding: 12px 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(45, 90, 61, 0.3);
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .spinner-border {
+        color: var(--secondary-green);
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        margin-bottom: 20px;
+    }
+    
+    .alert-success {
+        background: rgba(66, 181, 73, 0.1);
+        color: var(--primary-green);
+        border-left: 4px solid var(--secondary-green);
+    }
+    
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.1);
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header Card -->
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-photo-container">
+                <div id="profilePhotoDisplay" class="default-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <button type="button" class="photo-upload-btn" onclick="document.getElementById('profilePhotoInput').click()">
+                    <i class="fas fa-camera"></i>
+                </button>
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="previewProfilePhoto(this)">
+            </div>
+            <div class="profile-info">
+                <div class="profile-username" id="displayUsername">-</div>
+                <div class="profile-email" id="displayEmail">-</div>
+                <div class="transaction-badge">
+                    <i class="fas fa-shopping-bag me-1"></i>
+                    <span id="transactionCount">0</span> Transaksi
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Form Card -->
+    <div class="profile-card">
+        <div id="alertContainer"></div>
+        
+        <form id="profileForm" enctype="multipart/form-data">
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-user-edit me-2"></i>Informasi Personal
+                </div>
+                
+                <div class="form-group">
+                    <label for="fullName" class="form-label">
+                        <i class="fas fa-id-card me-1"></i>Nama Lengkap
+                    </label>
+                    <input type="text" class="form-control" id="fullName" name="full_name" placeholder="Masukkan nama lengkap Anda">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone" class="form-label">
+                        <i class="fas fa-phone me-1"></i>Nomor HP
+                    </label>
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="Contoh: 08123456789">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address" class="form-label">
+                        <i class="fas fa-map-marker-alt me-1"></i>Alamat
+                    </label>
+                    <textarea class="form-control" id="address" name="address" rows="3" placeholder="Masukkan alamat lengkap Anda"></textarea>
+                </div>
+            </div>
+            
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2">Menyimpan perubahan...</div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Simpan Perubahan
+                </button>
+                <button type="button" class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    checkAuthAndLoadProfile();
+});
+
+function checkAuthAndLoadProfile() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadUserProfile();
+}
+
+function loadUserProfile() {
+    const token = localStorage.getItem('token');
+    
+    fetch('/api/user/profile', {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            populateProfile(data.profile);
+        } else {
+            showAlert('Gagal memuat profil: ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading profile:', error);
+        showAlert('Terjadi kesalahan saat memuat profil', 'danger');
+    });
+}
+
+function populateProfile(profile) {
+    // Update header display
+    document.getElementById('displayUsername').textContent = profile.username || '-';
+    document.getElementById('displayEmail').textContent = profile.email || '-';
+    document.getElementById('transactionCount').textContent = profile.transaction_count || 0;
+    
+    // Update profile photo
+    const photoDisplay = document.getElementById('profilePhotoDisplay');
+    if (profile.profile_photo) {
+        photoDisplay.innerHTML = `<img src="${profile.profile_photo}" alt="Profile Photo" class="profile-photo">`;
+    } else {
+        photoDisplay.innerHTML = '<i class="fas fa-user"></i>';
+        photoDisplay.className = 'default-avatar';
+    }
+    
+    // Populate form fields
+    document.getElementById('fullName').value = profile.full_name || '';
+    document.getElementById('phone').value = profile.phone || '';
+    document.getElementById('address').value = profile.address || '';
+}
+
+function previewProfilePhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const photoDisplay = document.getElementById('profilePhotoDisplay');
+            photoDisplay.innerHTML = `<img src="${e.target.result}" alt="Profile Photo" class="profile-photo">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    updateProfile();
+});
+
+function updateProfile() {
+    const token = localStorage.getItem('token');
+    const formData = new FormData();
+    
+    // Add form fields
+    formData.append('full_name', document.getElementById('fullName').value);
+    formData.append('phone', document.getElementById('phone').value);
+    formData.append('address', document.getElementById('address').value);
+    
+    // Add profile photo if selected
+    const photoInput = document.getElementById('profilePhotoInput');
+    if (photoInput.files && photoInput.files[0]) {
+        formData.append('profile_photo', photoInput.files[0]);
+    }
+    
+    // Show loading
+    document.getElementById('loadingSpinner').style.display = 'block';
+    
+    fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        
+        if (data.success) {
+            showAlert('Profil berhasil diperbarui!', 'success');
+            populateProfile(data.profile);
+            
+            // Update localStorage user data
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            Object.assign(user, data.profile);
+            localStorage.setItem('user', JSON.stringify(user));
+        } else {
+            showAlert('Gagal memperbarui profil: ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        console.error('Error updating profile:', error);
+        showAlert('Terjadi kesalahan saat memperbarui profil', 'danger');
+    });
+}
+
+function logout() {
+    Swal.fire({
+        title: 'Konfirmasi Logout',
+        text: 'Apakah Anda yakin ingin keluar?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Logout',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const token = localStorage.getItem('token');
+            
+            // Call logout API
+            fetch('/api/user/logout', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(() => {
+                // Clear local storage
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('selectedAddressId'); // Clear selected address
+                localStorage.removeItem('cart'); // Clear any cart data
+                
+                // Show success message and redirect
+                Swal.fire({
+                    title: 'Logout Berhasil',
+                    text: 'Anda telah berhasil keluar',
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = '/';
+                });
+            })
+            .catch(error => {
+                console.error('Logout error:', error);
+                // Even if API fails, clear local storage
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('selectedAddressId'); // Clear selected address
+                localStorage.removeItem('cart'); // Clear any cart data
+                window.location.href = '/';
+            });
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle';
+    
+    alertContainer.innerHTML = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            <i class="${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Auto hide after 5 seconds
+    setTimeout(() => {
+        const alert = alertContainer.querySelector('.alert');
+        if (alert) {
+            alert.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

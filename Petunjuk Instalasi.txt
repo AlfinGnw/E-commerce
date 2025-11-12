@@ -1,0 +1,47 @@
+Sebelum Menjalankan Aplikasi e-commerce ini. Persiapkan beberapa aplikasi yang dibutuhkan:
+1. Install Bahasa Pemrograman Python : 
+   - Kunjungi: https://www.python.org/downloads/
+   - Download Python versi terbaru (3.8+)
+   - Pilih "Windows installer (64-bit)" untuk Windows 64-bit
+   - Jalankan installer Python
+   ⚠️ **PENTING:** Centang "Add Python to PATH" di bagian bawah
+   - Ikuti wizard instalasi (Next > Next > Install)
+   - selesai
+2. Install Vs Code : 
+   - Kunjungi: https://code.visualstudio.com/
+   - Download "Visual Studio Code"
+   - Jalankan installer Visual Studio Code
+   - Ikuti wizard instalasi (Next > Next > Install)
+   - Setelah selesai, jalankan Visual Studio Code
+3. Install Laragon : 
+   - Kunjungi: https://laragon.org/download/
+   - Download "Laragon Full" (sudah include MySQL, PHP, dll)
+   - Jalankan installer Laragon
+   - Ikuti wizard instalasi (Next > Next > Install)
+   - Setelah selesai, jalankan Laragon
+   - Pastikan status Apache dan MySQL berwarna hijau
+   - Klik Menu
+   - Klik Tools > Pilih Quick add > Pilih Phpmyadmin-6.0snapshoot
+   - Setelah selesai klik menu > MySQL > PHPmyadmin6
+   - Buat database dengan klik new dan ketikkan nama database : ecommerce_db
+   - Klik create
+4. Extract File e-commerce
+   - Extract File e-commerce ke dalam folder yang mudah diakses
+5. Buka Vs Code
+   - Buka Vs Code
+   - Buka folder e-commerce
+   - Install extension python di vs code
+   - Buka terminal di vs code
+   - jalankan perintah: python -m venv venv
+   - jalankan perintah: venv\Scripts\activate
+   - jalankan perintah: pip install -r requirements.txt
+   - jalankan perintah: python app.py
+   - Buka browser
+   - Kunjungi: http://localhost:5000
+   - Login dengan username: admin, password: admin123
+
+Note:
+Setiap kali ingin menjalankan aplikasi ini, pastikan laragon sudah dijalankan dan vs code sudah dijalankan
+Pastikan virtual environment sudah dijalankan dengan perintah: venv\Scripts\activate
+Untuk menjalankan aplikasi ini, jalankan perintah: python app.py
+

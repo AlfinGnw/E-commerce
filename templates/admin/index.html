@@ -1,0 +1,1675 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Dashboard - E-Commerce{% endblock %}
+
+{% block content %}
+<!-- Dashboard Content -->
+<div id="dashboardContent">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-value" id="totalUsers">-</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-value" id="totalProducts">-</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" id="totalOrders">-</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-value" id="totalRevenue">-</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Sales Overview</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Top Products</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topProductsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders and Quick Actions -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentOrdersTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="showSection('products')">
+                            <i class="fas fa-plus me-2"></i>Add New Product
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="showSection('users')">
+                            <i class="fas fa-user-plus me-2"></i>Add New User
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="showSection('categories')">
+                            <i class="fas fa-tag me-2"></i>Manage Categories
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="showSection('reports')">
+                            <i class="fas fa-chart-bar me-2"></i>View Reports
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Management -->
+<div id="usersContent" style="display: none;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Users Management</h5>
+            <button class="btn btn-primary" onclick="showAddUserModal()">
+                <i class="fas fa-plus me-2"></i>Add User
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userModalTitle">Add User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId" name="id">
+                    <div class="mb-3">
+                        <label for="userUsername" class="form-label">Username *</label>
+                        <input type="text" class="form-control" id="userUsername" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userEmail" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="userEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userPassword" class="form-label">Password *</label>
+                        <input type="password" class="form-control" id="userPassword" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userRole" class="form-label">Role *</label>
+                        <select class="form-select" id="userRole" name="role" required>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="userActive" name="is_active" checked>
+                            <label class="form-check-label" for="userActive">
+                                Active
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Management -->
+<div id="productsContent" style="display: none;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-box me-2"></i>Products Management</h5>
+            <button class="btn btn-primary" onclick="showAddProductModal()">
+                <i class="fas fa-plus me-2"></i>Add Product
+            </button>
+        </div>
+        <div class="card-body">
+            <!-- Search Bar -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="productSearch" placeholder="Search products...">
+                        <button class="btn btn-outline-secondary" type="button" onclick="searchProducts()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalTitle">Add Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm" enctype="multipart/form-data">
+                    <input type="hidden" id="productId" name="id">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="productName" class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="productName" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="productPrice" class="form-label">Price *</label>
+                                <input type="number" class="form-control" id="productPrice" name="price" step="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="productStock" class="form-label">Stock</label>
+                                <input type="number" class="form-control" id="productStock" name="stock" min="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="productCategory" class="form-label">Category *</label>
+                                <select class="form-select" id="productCategory" name="category_id" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="productDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="productDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="productImageFile" class="form-label">Image</label>
+                        <input type="file" class="form-control" id="productImageFile" name="image" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="productActive" name="is_active" checked>
+                            <label class="form-check-label" for="productActive">
+                                Active
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Variations Section -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Variasi Produk</h6>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addVariation()">
+                                <i class="fas fa-plus"></i> Tambah Variasi
+                            </button>
+                        </div>
+                        <div id="variationsContainer">
+                            <!-- Variations will be added here dynamically -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Management -->
+<div id="ordersContent" style="display: none;">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Orders Management</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Nama Pemesan</th>
+                            <th>Produk</th>
+                            <th>Qty</th>
+                            <th>HP</th>
+                            <th>Alamat</th>
+                            <th>Metode</th>
+                            <th>Total</th>
+                            <th>Catatan</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <tr>
+                            <td colspan="11" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Management -->
+<div id="categoriesContent" style="display: none;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Categories Management</h5>
+            <button class="btn btn-primary" onclick="showAddCategoryModal()">
+                <i class="fas fa-plus me-2"></i>Add Category
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTable">
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Category Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoryModalTitle">Add Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <input type="hidden" id="categoryId" name="id">
+                    <div class="mb-3">
+                        <label for="categoryName" class="form-label">Category Name *</label>
+                        <input type="text" class="form-control" id="categoryName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="categoryDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="categoryDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">Save Category</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reports -->
+<div id="reportsContent" style="display: none;">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Reports & Analytics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="revenueChart" height="300"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <canvas id="ordersChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let salesChart, topProductsChart, revenueChart, ordersChart;
+
+    // Check authentication on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        
+        if (!token || !user.username || user.role !== 'admin') {
+            // Redirect to login if not authenticated or not admin
+            window.location.href = '/';
+            return;
+        }
+        
+        // Initialize dashboard
+        loadDashboard();
+    });
+
+    // Load dashboard data
+    async function loadDashboard() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const response = await fetch('/api/admin/dashboard', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                updateDashboardStats(data.stats);
+                updateRecentOrders(data.recent_orders);
+                createCharts(data);
+            } else if (response.status === 401) {
+                // Token expired or invalid
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            } else {
+                console.error('Failed to load dashboard data');
+                showAlert('Failed to load dashboard data', 'danger');
+            }
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+            showAlert('Error loading dashboard data', 'danger');
+        }
+    }
+
+    function updateDashboardStats(stats) {
+        document.getElementById('totalUsers').textContent = stats.total_users;
+        document.getElementById('totalProducts').textContent = stats.total_products;
+        document.getElementById('totalOrders').textContent = stats.total_orders;
+        document.getElementById('totalRevenue').textContent = `$${stats.total_revenue.toFixed(2)}`;
+    }
+
+    function formatRupiah(value) {
+        try {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
+        } catch (e) {
+            return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+        }
+    }
+
+    function updateRecentOrders(orders) {
+        const tbody = document.getElementById('recentOrdersTable');
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No recent orders</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = orders.map(order => `
+            <tr>
+                <td>#${order.id}</td>
+                <td>User ${order.user_id}</td>
+                <td>${formatRupiah(order.total_amount)}</td>
+                <td><span class="badge bg-${getStatusColor(order.status)}">${order.status}</span></td>
+                <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewOrder(${order.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getStatusColor(status) {
+        const colors = {
+            'pending': 'warning',
+            'processing': 'info',
+            'shipped': 'primary',
+            'delivered': 'success',
+            'cancelled': 'danger'
+        };
+        return colors[status] || 'secondary';
+    }
+
+    function createCharts(data) {
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        if (salesChart) salesChart.destroy();
+        
+        salesChart = new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Sales',
+                    data: [12000, 19000, 15000, 25000, 22000, 30000],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Top Products Chart
+        const topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
+        if (topProductsChart) topProductsChart.destroy();
+        
+        topProductsChart = new Chart(topProductsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: data.top_products.map(p => p.name),
+                datasets: [{
+                    data: data.top_products.map(p => p.total_sold),
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#f093fb',
+                        '#f5576c',
+                        '#4facfe'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    // Load users
+    async function loadUsers() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const response = await fetch('/api/admin/users', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const users = await response.json();
+                updateUsersTable(users);
+            } else if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            } else {
+                showAlert('Failed to load users', 'danger');
+            }
+        } catch (error) {
+            console.error('Error loading users:', error);
+            showAlert('Error loading users', 'danger');
+        }
+    }
+
+    function updateUsersTable(users) {
+        const tbody = document.getElementById('usersTable');
+        tbody.innerHTML = users.map(user => `
+            <tr>
+                <td>${user.id}</td>
+                <td>${user.username}</td>
+                <td>${user.email}</td>
+                <td><span class="badge bg-${user.role === 'admin' ? 'danger' : 'primary'}">${user.role}</span></td>
+                <td><span class="badge bg-${user.is_active ? 'success' : 'danger'}">${user.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editUser(${user.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${user.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // User CRUD functions
+    function showAddUserModal() {
+        document.getElementById('userModalTitle').textContent = 'Add User';
+        document.getElementById('userForm').reset();
+        document.getElementById('userId').value = '';
+        document.getElementById('userPassword').required = true;
+        new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    async function editUser(userId) {
+        try {
+            const response = await fetch(`/api/admin/users/${userId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            
+            if (response.ok) {
+                const user = await response.json();
+                document.getElementById('userModalTitle').textContent = 'Edit User';
+                document.getElementById('userId').value = user.id;
+                document.getElementById('userUsername').value = user.username;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userRole').value = user.role;
+                document.getElementById('userActive').checked = user.is_active;
+                document.getElementById('userPassword').required = false;
+                document.getElementById('userPassword').placeholder = 'Leave blank to keep current password';
+                new bootstrap.Modal(document.getElementById('userModal')).show();
+            }
+        } catch (error) {
+            console.error('Error loading user:', error);
+        }
+    }
+
+    async function saveUser() {
+        const form = document.getElementById('userForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Convert checkbox to boolean
+        data.is_active = document.getElementById('userActive').checked;
+        
+        const userId = data.id;
+        const isEdit = userId !== '';
+        
+        try {
+            const url = isEdit ? `/api/admin/users/${userId}` : '/api/admin/users';
+            const method = isEdit ? 'PUT' : 'POST';
+            
+            // Remove empty password for edit
+            if (isEdit && !data.password) {
+                delete data.password;
+            }
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                showAlert(result.message, 'success');
+                bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+                loadUsers();
+            } else {
+                showAlert(result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error saving user:', error);
+            showAlert('An error occurred while saving user', 'danger');
+        }
+    }
+
+    async function deleteUser(userId) {
+        if (confirm('Are you sure you want to delete this user?')) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert(result.message, 'success');
+                    loadUsers();
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                showAlert('An error occurred while deleting user', 'danger');
+            }
+        }
+    }
+
+    // Load products
+    async function loadProducts(searchTerm = '') {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const url = searchTerm ? `/api/admin/products?search=${encodeURIComponent(searchTerm)}` : '/api/admin/products';
+            const response = await fetch(url, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const products = await response.json();
+                updateProductsTable(products);
+            } else if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            } else {
+                showAlert('Failed to load products', 'danger');
+            }
+        } catch (error) {
+            console.error('Error loading products:', error);
+            showAlert('Error loading products', 'danger');
+        }
+    }
+
+    function formatRupiah(value) {
+        try {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
+        } catch (e) {
+            return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+        }
+    }
+
+    function updateProductsTable(products) {
+        const tbody = document.getElementById('productsTable');
+        tbody.innerHTML = products.map(product => `
+            <tr>
+                <td>${product.id}</td>
+                <td>
+                    ${product.image_url ? `<img src="${product.image_url}" alt="${product.name}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '<div style="width:48px;height:48px;background:#eee;border-radius:6px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-image text-muted"></i></div>'}
+                </td>
+                <td>${product.name}</td>
+                <td>${formatRupiah(product.price)}</td>
+                <td>${product.stock}</td>
+                <td>${product.category_name || 'N/A'}</td>
+                <td><span class="badge bg-${product.is_active ? 'success' : 'danger'}">${product.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editProduct(${product.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${product.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Product CRUD functions
+    async function loadCategories() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return [];
+            }
+
+            const response = await fetch('/api/admin/categories', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const categories = await response.json();
+                const select = document.getElementById('productCategory');
+                select.innerHTML = '<option value="">Select Category</option>' + 
+                    categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+                return categories;
+            } else if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+                return [];
+            } else {
+                showAlert('Failed to load categories', 'danger');
+                return [];
+            }
+        } catch (error) {
+            console.error('Error loading categories:', error);
+            showAlert('Error loading categories', 'danger');
+            return [];
+        }
+    }
+
+    function showAddProductModal() {
+        document.getElementById('productModalTitle').textContent = 'Add Product';
+        document.getElementById('productForm').reset();
+        document.getElementById('productId').value = '';
+        
+        // Clear variations container
+        document.getElementById('variationsContainer').innerHTML = '';
+        variationCount = 0;
+        
+        loadCategories();
+        new bootstrap.Modal(document.getElementById('productModal')).show();
+    }
+
+    async function editProduct(productId) {
+        try {
+            const response = await fetch(`/api/admin/products/${productId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            
+            if (response.ok) {
+                const product = await response.json();
+                document.getElementById('productModalTitle').textContent = 'Edit Product';
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productActive').checked = product.is_active;
+                
+                await loadCategories();
+                document.getElementById('productCategory').value = product.category_id;
+                
+                // Load product variations
+                loadProductVariations(product.id);
+                
+                new bootstrap.Modal(document.getElementById('productModal')).show();
+            }
+        } catch (error) {
+            console.error('Error loading product:', error);
+        }
+    }
+
+    async function saveProduct() {
+        const form = document.getElementById('productForm');
+        const formData = new FormData(form);
+        
+        // Ensure booleans and numbers are set correctly
+        formData.set('is_active', document.getElementById('productActive').checked ? 'true' : 'false');
+        formData.set('price', document.getElementById('productPrice').value || '0');
+        formData.set('stock', document.getElementById('productStock').value || '0');
+        formData.set('category_id', document.getElementById('productCategory').value);
+
+        const productId = document.getElementById('productId').value;
+        const isEdit = productId !== '';
+        
+        try {
+            const url = isEdit ? `/api/admin/products/${productId}` : '/api/admin/products';
+            const method = isEdit ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                // Handle variations after product is saved
+                const variations = getVariationsData();
+                if (variations.length > 0) {
+                    await saveProductVariations(result.product_id || productId, variations);
+                }
+                
+                showAlert(result.message, 'success');
+                bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+                loadProducts();
+            } else {
+                showAlert(result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error saving product:', error);
+            showAlert('An error occurred while saving product', 'danger');
+        }
+    }
+    
+    async function saveProductVariations(productId, variations) {
+        try {
+            // First, delete existing variations for this product
+            const existingVariations = await fetch(`/api/product/${productId}/variations`);
+            const existingData = await existingVariations.json();
+            
+            if (existingData.success && existingData.variations.length > 0) {
+                for (const variation of existingData.variations) {
+                    await fetch(`/api/variation/${variation.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                }
+            }
+            
+            // Then, create new variations
+            for (const variation of variations) {
+                await fetch(`/api/product/${productId}/variations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(variation)
+                });
+            }
+        } catch (error) {
+            console.error('Error saving variations:', error);
+        }
+    }
+
+    async function deleteProduct(productId) {
+        if (confirm('Are you sure you want to delete this product?')) {
+            try {
+                const response = await fetch(`/api/admin/products/${productId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert(result.message, 'success');
+                    loadProducts();
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                showAlert('An error occurred while deleting product', 'danger');
+            }
+        }
+    }
+
+    function searchProducts() {
+        const searchTerm = document.getElementById('productSearch').value;
+        loadProducts(searchTerm);
+    }
+
+    // Category CRUD functions
+    async function loadCategoriesForTable() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const response = await fetch('/api/admin/categories', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const categories = await response.json();
+                updateCategoriesTable(categories);
+            } else if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            } else {
+                showAlert('Failed to load categories', 'danger');
+            }
+        } catch (error) {
+            console.error('Error loading categories:', error);
+            showAlert('Error loading categories', 'danger');
+        }
+    }
+
+    function updateCategoriesTable(categories) {
+        const tbody = document.getElementById('categoriesTable');
+        tbody.innerHTML = categories.map(category => `
+            <tr>
+                <td>${category.id}</td>
+                <td>${category.name}</td>
+                <td>${category.description || 'N/A'}</td>
+                <td>${new Date(category.created_at).toLocaleDateString()}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editCategory(${category.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteCategory(${category.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function showAddCategoryModal() {
+        document.getElementById('categoryModalTitle').textContent = 'Add Category';
+        document.getElementById('categoryForm').reset();
+        document.getElementById('categoryId').value = '';
+        new bootstrap.Modal(document.getElementById('categoryModal')).show();
+    }
+
+    async function editCategory(categoryId) {
+        try {
+            const response = await fetch(`/api/admin/categories/${categoryId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            
+            if (response.ok) {
+                const category = await response.json();
+                document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+                document.getElementById('categoryId').value = category.id;
+                document.getElementById('categoryName').value = category.name;
+                document.getElementById('categoryDescription').value = category.description || '';
+                new bootstrap.Modal(document.getElementById('categoryModal')).show();
+            }
+        } catch (error) {
+            console.error('Error loading category:', error);
+        }
+    }
+
+    async function saveCategory() {
+        const form = document.getElementById('categoryForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        const categoryId = data.id;
+        const isEdit = categoryId !== '';
+        
+        try {
+            const url = isEdit ? `/api/admin/categories/${categoryId}` : '/api/admin/categories';
+            const method = isEdit ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                showAlert(result.message, 'success');
+                bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
+                loadCategoriesForTable();
+            } else {
+                showAlert(result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error saving category:', error);
+            showAlert('An error occurred while saving category', 'danger');
+        }
+    }
+
+    async function deleteCategory(categoryId) {
+        if (confirm('Are you sure you want to delete this category?')) {
+            try {
+                const response = await fetch(`/api/admin/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert(result.message, 'success');
+                    loadCategoriesForTable();
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                showAlert('An error occurred while deleting category', 'danger');
+            }
+        }
+    }
+
+    // Load orders
+    async function loadOrders() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            const response = await fetch('/api/admin/orders', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const orders = await response.json();
+                window.ordersCache = orders || [];
+                updateOrdersTable(window.ordersCache);
+            } else if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            } else {
+                showAlert('Failed to load orders', 'danger');
+            }
+        } catch (error) {
+            console.error('Error loading orders:', error);
+            showAlert('Error loading orders', 'danger');
+        }
+    }
+
+    function firstItemName(order){
+        try { return (order.order_items && order.order_items[0] && order.order_items[0].product_name) || '-'; } catch(e){ return '-'; }
+    }
+
+    function variationSummary(order){
+        try {
+            const item = (order.order_items && order.order_items[0]) || {};
+            let sv = item.selected_variations;
+            if (!sv) return '';
+            if (typeof sv === 'string') { try { sv = JSON.parse(sv); } catch(_) { return ''; } }
+            const parts = Object.entries(sv).map(([k,v]) => `${k}: ${v}`);
+            if (!parts.length) return '';
+            return ` <small class="text-muted">(${parts.join(', ')})</small>`;
+        } catch(_) { return ''; }
+    }
+
+    function updateOrdersTable(orders) {
+        const tbody = document.getElementById('ordersTable');
+        tbody.innerHTML = orders.map(order => {
+            const status = order.status || 'pending';
+            const actions = renderOrderActions(order);
+            return `
+            <tr>
+                <td>#${order.id}</td>
+                <td>${order.buyer_name || ('User '+order.user_id)}</td>
+                <td>${firstItemName(order)}${variationSummary(order)}</td>
+                <td>${order.order_items?.[0]?.quantity || '-'}</td>
+                <td>${order.phone || '-'}</td>
+                <td><small class="text-muted" style="max-width: 200px; word-wrap: break-word; display: inline-block;">${order.shipping_address || '-'}</small></td>
+                <td>${order.payment_method || '-'}</td>
+                <td>${formatRupiah(order.total_amount)}</td>
+                <td><small class="text-muted" style="max-width: 150px; word-wrap: break-word; display: inline-block;">${order.notes || '-'}</small></td>
+                <td>
+                    <span class="badge bg-${statusColor(status)}">${statusLabel(status)}</span><br/>
+                    <small class="text-muted">${new Date(order.created_at).toLocaleDateString()}</small>
+                </td>
+                <td class="d-flex gap-1 flex-wrap">
+                    <button class="btn btn-sm btn-outline-primary" title="Detail" onclick="viewOrder(${order.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    ${order.payment_proof_url ? '<button class="btn btn-sm btn-outline-success" title="Ada Bukti Transfer" onclick="window.open(\'' + order.payment_proof_url + '\', \'_blank\')"><i class="fas fa-receipt"></i></button>' : ''}
+                    ${actions}
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function statusLabel(status){
+        const map = { pending:'Menunggu', processing:'Sedang dikemas', shipped:'Dikirim', delivered:'Diterima', cancelled:'Dibatalkan' };
+        return map[status] || status;
+    }
+    function statusColor(status){
+        const map = { pending:'warning', processing:'info', shipped:'primary', delivered:'success', cancelled:'danger' };
+        return map[status] || 'secondary';
+    }
+    function renderOrderActions(order){
+        const s = order.status || 'pending';
+        const id = order.id;
+        const btn = (label, status, cls) => `<button class="btn btn-sm btn-${cls}" onclick="setOrderStatus(${id}, '${status}')">${label}</button>`;
+        let html = '';
+        if (s === 'processing') {
+            html += btn('Selesai dikemas', 'shipped', 'outline-secondary');
+        }
+        if (s === 'processing' || s === 'shipped') {
+            html += btn('Dikirim', 'shipped', 'outline-primary');
+        }
+        if (s === 'shipped') {
+            html += btn('Diterima', 'delivered', 'outline-success');
+        }
+        return html;
+    }
+
+    async function setOrderStatus(orderId, newStatus){
+        try {
+            const response = await fetch(`/api/admin/orders/${orderId}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+            const result = await response.json();
+            if (response.ok) {
+                showAlert('Status pesanan diperbarui', 'success');
+                loadOrders();
+            } else {
+                showAlert(result.message || 'Gagal memperbarui status', 'danger');
+            }
+        } catch (e) {
+            console.error(e);
+            showAlert('Terjadi kesalahan', 'danger');
+        }
+    }
+
+    function viewOrder(orderId){
+        const order = (window.ordersCache || []).find(o => o.id === orderId);
+        if (!order) { showAlert('Order tidak ditemukan', 'danger'); return; }
+        const product = (order.order_items && order.order_items[0]) || {};
+        const proof = order.payment_proof_url ? `<a href="${order.payment_proof_url}" target="_blank" class="btn btn-sm btn-outline-primary">Lihat Bukti</a>` : '<span class="text-muted">-</span>';
+        const html = `
+            <div class="modal fade" id="orderDetailModal" tabindex="-1">
+              <div class="modal-dialog modal-lg"><div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Detail Order #${order.id}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6"><b>Status:</b><br><span class="badge bg-${statusColor(order.status || 'pending')}">${statusLabel(order.status || 'pending')}</span></div>
+                    <div class="col-md-6"><b>Nama Pemesan:</b><br>${order.buyer_name || ('User '+order.user_id)}</div>
+                    <div class="col-md-6"><b>No. HP:</b><br>${order.phone || '-'}</div>
+                    <div class="col-12"><b>Alamat:</b><br><div class="text-muted">${order.shipping_address || '-'}</div></div>
+                    <div class="col-md-6"><b>Produk:</b><br>${product.product_name || '-'}</div>
+                    <div class="col-md-3"><b>Qty:</b><br>${product.quantity || '-'}</div>
+                    <div class="col-md-3"><b>Total:</b><br>${formatRupiah(order.total_amount)}</div>
+                    <div class="col-md-6"><b>Metode Pembayaran:</b><br>${order.payment_method || '-'}</div>
+                    <div class="col-md-6"><b>Bukti Transfer:</b><br>${order.payment_method==='Transfer' ? proof : '<span class="text-muted">COD</span>'}</div>
+                    <div class="col-12"><b>Catatan:</b><br><div class="text-muted">${order.notes || '-'}</div></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>`;
+        if (!document.getElementById('orderDetailModal')) {
+            document.body.insertAdjacentHTML('beforeend', html);
+        } else {
+            document.getElementById('orderDetailModal').outerHTML = html;
+        }
+        new bootstrap.Modal(document.getElementById('orderDetailModal')).show();
+    }
+
+    // Override showSection function
+    function showSection(section) {
+        // Hide all content sections
+        document.querySelectorAll('[id$="Content"]').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Show selected section
+        document.getElementById(section + 'Content').style.display = 'block';
+        
+        // Update active nav link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Update page title
+        const titles = {
+            'dashboard': 'Dashboard',
+            'users': 'Users Management',
+            'products': 'Products Management',
+            'orders': 'Orders Management',
+            'categories': 'Categories Management',
+            'reports': 'Reports & Analytics'
+        };
+        document.getElementById('pageTitle').textContent = titles[section];
+        
+        // Load section data
+        switch(section) {
+            case 'dashboard':
+                loadDashboard();
+                break;
+            case 'users':
+                loadUsers();
+                break;
+            case 'products':
+                loadProducts();
+                break;
+            case 'orders':
+                loadOrders();
+                break;
+            case 'categories':
+                loadCategoriesForTable();
+                break;
+            case 'reports':
+                loadReports();
+                break;
+        }
+    }
+
+    // Order management functions
+    async function updateOrderStatus(orderId) {
+        const newStatus = prompt('Enter new status (pending, processing, shipped, delivered, cancelled):');
+        if (newStatus && ['pending', 'processing', 'shipped', 'delivered', 'cancelled'].includes(newStatus)) {
+            try {
+                const response = await fetch(`/api/admin/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert(result.message, 'success');
+                    loadOrders();
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating order:', error);
+                showAlert('An error occurred while updating order', 'danger');
+            }
+        }
+    }
+
+    function viewOrder(orderId) {
+        // Placeholder for order details view
+        alert(`View Order ${orderId} details functionality will be implemented`);
+    }
+
+    // Utility functions
+    function showAlert(message, type = 'danger') {
+        const alertContainer = document.getElementById('alertContainer') || createAlertContainer();
+        
+        const alertId = 'alert-' + Date.now();
+        const alertHtml = `
+            <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        alertContainer.insertAdjacentHTML('beforeend', alertHtml);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            const alertElement = document.getElementById(alertId);
+            if (alertElement) {
+                alertElement.remove();
+            }
+        }, 5000);
+    }
+
+    function createAlertContainer() {
+        const container = document.createElement('div');
+        container.id = 'alertContainer';
+        container.className = 'position-fixed top-0 end-0 p-3';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+        return container;
+    }
+
+    function loadReports() {
+        // Create sample charts for reports
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        if (revenueChart) revenueChart.destroy();
+        
+        revenueChart = new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [12000, 19000, 15000, 25000, 22000, 30000],
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+        if (ordersChart) ordersChart.destroy();
+        
+        ordersChart = new Chart(ordersCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Orders',
+                    data: [45, 67, 52, 89, 76, 95],
+                    borderColor: '#764ba2',
+                    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // Variation Management Functions
+    let variationCount = 0;
+    
+    function addVariation() {
+        variationCount++;
+        const container = document.getElementById('variationsContainer');
+        
+        const variationCard = document.createElement('div');
+        variationCard.className = 'variation-card';
+        variationCard.id = `variation-${variationCount}`;
+        
+        variationCard.innerHTML = `
+            <div class="variation-header">
+                <h6>Variasi ${variationCount}</h6>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeVariation(${variationCount})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Pilihan</label>
+                        <input type="text" class="form-control variation-name" placeholder="Contoh: Warna, Ukuran, Aroma" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input variation-required" type="checkbox" checked>
+                            <label class="form-check-label">Pilihan Wajib</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Opsi Pilihan</label>
+                <div class="variation-options" id="options-${variationCount}">
+                    <div class="input-group mb-2">
+                        <input type="text" class="form-control variation-option-input" placeholder="Masukkan opsi" required>
+                        <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addOption(${variationCount})">
+                    <i class="fas fa-plus"></i> Tambah Opsi
+                </button>
+            </div>
+        `;
+        
+        container.appendChild(variationCard);
+    }
+    
+    function removeVariation(variationId) {
+        const variationCard = document.getElementById(`variation-${variationId}`);
+        if (variationCard) {
+            variationCard.remove();
+        }
+    }
+    
+    function addOption(variationId) {
+        const optionsContainer = document.getElementById(`options-${variationId}`);
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'input-group mb-2';
+        optionDiv.innerHTML = `
+            <input type="text" class="form-control variation-option-input" placeholder="Masukkan opsi" required>
+            <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        optionsContainer.appendChild(optionDiv);
+    }
+    
+    function removeOption(button) {
+        const container = button.closest('.variation-options');
+        if (container.children.length > 1) {
+            button.parentElement.remove();
+        } else {
+            alert('Minimal harus ada satu opsi!');
+        }
+    }
+    
+    function getVariationsData() {
+        const variations = [];
+        const variationCards = document.querySelectorAll('.variation-card');
+        
+        variationCards.forEach(card => {
+            const nameInput = card.querySelector('.variation-name');
+            const requiredCheckbox = card.querySelector('.variation-required');
+            const optionInputs = card.querySelectorAll('.variation-option-input');
+            
+            if (nameInput.value.trim()) {
+                const options = Array.from(optionInputs)
+                    .map(input => input.value.trim())
+                    .filter(option => option);
+                
+                if (options.length > 0) {
+                    variations.push({
+                        variation_name: nameInput.value.trim(),
+                        variation_options: options,
+                        is_required: requiredCheckbox.checked
+                    });
+                }
+            }
+        });
+        
+        return variations;
+    }
+    
+    function loadProductVariations(productId) {
+        if (!productId) return;
+        
+        fetch(`/api/product/${productId}/variations`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.variations.length > 0) {
+                    // Clear existing variations
+                    document.getElementById('variationsContainer').innerHTML = '';
+                    variationCount = 0;
+                    
+                    // Load variations
+                    data.variations.forEach(variation => {
+                        addVariation();
+                        const lastCard = document.querySelector('.variation-card:last-child');
+                        
+                        // Set variation name
+                        lastCard.querySelector('.variation-name').value = variation.variation_name;
+                        lastCard.querySelector('.variation-required').checked = variation.is_required;
+                        
+                        // Set options
+                        const optionsContainer = lastCard.querySelector('.variation-options');
+                        optionsContainer.innerHTML = '';
+                        
+                        variation.variation_options.forEach((option, index) => {
+                            const optionDiv = document.createElement('div');
+                            optionDiv.className = 'input-group mb-2';
+                            optionDiv.innerHTML = `
+                                <input type="text" class="form-control variation-option-input" value="${option}" required>
+                                <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            `;
+                            optionsContainer.appendChild(optionDiv);
+                        });
+                    });
+                }
+            })
+            .catch(error => console.error('Error loading variations:', error));
+    }
+</script>
+{% endblock %}

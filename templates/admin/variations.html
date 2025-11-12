@@ -1,0 +1,397 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Kelola Variasi Produk{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Kelola Variasi Produk</h2>
+                <button class="btn btn-primary" onclick="showAddVariationModal()">
+                    <i class="fas fa-plus"></i> Tambah Variasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Selection -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Pilih Produk</h5>
+                </div>
+                <div class="card-body">
+                    <select class="form-select" id="productSelect" onchange="loadProductVariations()">
+                        <option value="">-- Pilih Produk --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Variations List -->
+    <div class="row" id="variationsContainer">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Variasi Produk</h5>
+                </div>
+                <div class="card-body" id="variationsList">
+                    <p class="text-muted">Pilih produk terlebih dahulu untuk melihat variasi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Variation Modal -->
+<div class="modal fade" id="variationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="variationModalTitle">Tambah Variasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="variationForm">
+                    <input type="hidden" id="variationId">
+                    <input type="hidden" id="productId">
+                    
+                    <div class="mb-3">
+                        <label for="variationName" class="form-label">Nama Pilihan</label>
+                        <input type="text" class="form-control" id="variationName" placeholder="Contoh: Warna, Ukuran, Aroma" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Opsi Pilihan</label>
+                        <div id="optionsContainer">
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control option-input" placeholder="Masukkan opsi" required>
+                                <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addOption()">
+                            <i class="fas fa-plus"></i> Tambah Opsi
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="isRequired" checked>
+                            <label class="form-check-label" for="isRequired">
+                                Pilihan Wajib
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="saveVariation()">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Preview Variasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="previewContent">
+                <!-- Preview content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.option-input {
+    border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.variation-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+}
+
+.variation-header {
+    display: flex;
+    justify-content-between;
+    align-items-center;
+    margin-bottom: 0.5rem;
+}
+
+.variation-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.option-badge {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+
+<script>
+let currentProductId = null;
+let currentVariations = [];
+
+// Load products on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadProducts();
+});
+
+function loadProducts() {
+    fetch('/api/admin-products')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const select = document.getElementById('productSelect');
+                select.innerHTML = '<option value="">-- Pilih Produk --</option>';
+                
+                data.products.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = product.name;
+                    select.appendChild(option);
+                });
+            }
+        })
+        .catch(error => console.error('Error loading products:', error));
+}
+
+function loadProductVariations() {
+    const productId = document.getElementById('productSelect').value;
+    if (!productId) {
+        document.getElementById('variationsList').innerHTML = '<p class="text-muted">Pilih produk terlebih dahulu untuk melihat variasi.</p>';
+        return;
+    }
+    
+    currentProductId = productId;
+    
+    fetch(`/api/product/${productId}/variations`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentVariations = data.variations;
+                displayVariations(data.variations);
+            }
+        })
+        .catch(error => console.error('Error loading variations:', error));
+}
+
+function displayVariations(variations) {
+    const container = document.getElementById('variationsList');
+    
+    if (variations.length === 0) {
+        container.innerHTML = '<p class="text-muted">Belum ada variasi untuk produk ini.</p>';
+        return;
+    }
+    
+    let html = '';
+    variations.forEach(variation => {
+        html += `
+            <div class="variation-card">
+                <div class="variation-header">
+                    <h6>${variation.variation_name} ${variation.is_required ? '<span class="badge bg-warning">Wajib</span>' : ''}</h6>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="editVariation(${variation.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline-info me-2" onclick="previewVariation(${variation.id})">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteVariation(${variation.id})">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+                <div class="variation-options">
+                    ${variation.variation_options.map(option => `<span class="option-badge">${option}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function showAddVariationModal() {
+    if (!currentProductId) {
+        alert('Pilih produk terlebih dahulu!');
+        return;
+    }
+    
+    document.getElementById('variationModalTitle').textContent = 'Tambah Variasi';
+    document.getElementById('variationForm').reset();
+    document.getElementById('productId').value = currentProductId;
+    document.getElementById('variationId').value = '';
+    
+    // Reset options container
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = `
+        <div class="input-group mb-2">
+            <input type="text" class="form-control option-input" placeholder="Masukkan opsi" required>
+            <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('variationModal')).show();
+}
+
+function addOption() {
+    const container = document.getElementById('optionsContainer');
+    const optionDiv = document.createElement('div');
+    optionDiv.className = 'input-group mb-2';
+    optionDiv.innerHTML = `
+        <input type="text" class="form-control option-input" placeholder="Masukkan opsi" required>
+        <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    container.appendChild(optionDiv);
+}
+
+function removeOption(button) {
+    const container = document.getElementById('optionsContainer');
+    if (container.children.length > 1) {
+        button.parentElement.remove();
+    } else {
+        alert('Minimal harus ada satu opsi!');
+    }
+}
+
+function saveVariation() {
+    const variationName = document.getElementById('variationName').value;
+    const productId = document.getElementById('productId').value;
+    const variationId = document.getElementById('variationId').value;
+    const isRequired = document.getElementById('isRequired').checked;
+    
+    if (!variationName.trim()) {
+        alert('Nama pilihan tidak boleh kosong!');
+        return;
+    }
+    
+    const optionInputs = document.querySelectorAll('.option-input');
+    const options = Array.from(optionInputs).map(input => input.value.trim()).filter(option => option);
+    
+    if (options.length === 0) {
+        alert('Minimal harus ada satu opsi!');
+        return;
+    }
+    
+    const data = {
+        variation_name: variationName,
+        variation_options: options,
+        is_required: isRequired
+    };
+    
+    const url = variationId ? `/api/variation/${variationId}` : `/api/product/${productId}/variations`;
+    const method = variationId ? 'PUT' : 'POST';
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('variationModal')).hide();
+            loadProductVariations();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan saat menyimpan variasi!');
+    });
+}
+
+function editVariation(variationId) {
+    const variation = currentVariations.find(v => v.id === variationId);
+    if (!variation) return;
+    
+    document.getElementById('variationModalTitle').textContent = 'Edit Variasi';
+    document.getElementById('variationId').value = variationId;
+    document.getElementById('productId').value = currentProductId;
+    document.getElementById('variationName').value = variation.variation_name;
+    document.getElementById('isRequired').checked = variation.is_required;
+    
+    // Set options
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    variation.variation_options.forEach((option, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'input-group mb-2';
+        optionDiv.innerHTML = `
+            <input type="text" class="form-control option-input" value="${option}" required>
+            <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        container.appendChild(optionDiv);
+    });
+    
+    new bootstrap.Modal(document.getElementById('variationModal')).show();
+}
+
+function deleteVariation(variationId) {
+    if (confirm('Apakah Anda yakin ingin menghapus variasi ini?')) {
+        fetch(`/api/variation/${variationId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadProductVariations();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat menghapus variasi!');
+        });
+    }
+}
+
+function previewVariation(variationId) {
+    const variation = currentVariations.find(v => v.id === variationId);
+    if (!variation) return;
+    
+    const previewContent = document.getElementById('previewContent');
+    previewContent.innerHTML = `
+        <div class="option-section">
+            <div class="option-title">Pilih ${variation.variation_name}:</div>
+            <div class="option-buttons">
+                ${variation.variation_options.map(option => 
+                    `<button class="option-btn">${option}</button>`
+                ).join('')}
+            </div>
+        </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('previewModal')).show();
+}
+</script>
+{% endblock %}

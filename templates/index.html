@@ -1,0 +1,150 @@
+{% extends "users/base.html" %}
+
+{% block title %}E-Commerce - Toko Online Terpercaya{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="discount-banner">
+            <h4><i class="fas fa-fire me-2"></i>Selamat Datang di E-Commerce!</h4>
+            <p class="mb-0">Temukan produk terbaik dengan harga terjangkau</p>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="section-title">Kategori Populer</h5>
+        <div class="row">
+            {% if categories %}
+                {% for category in categories %}
+                <div class="col-3 col-md-2">
+                    <div class="category-item">
+                        <div class="category-icon">
+                            {% set category_lower = category.name.lower() %}
+                            {% if 'laptop' in category_lower or 'komputer' in category_lower %}
+                                <i class="fas fa-laptop"></i>
+                            {% elif 'phone' in category_lower or 'smartphone' in category_lower or 'hp' in category_lower %}
+                                <i class="fas fa-mobile-alt"></i>
+                            {% elif 'audio' in category_lower or 'headphone' in category_lower or 'speaker' in category_lower %}
+                                <i class="fas fa-headphones"></i>
+                            {% elif 'gaming' in category_lower or 'game' in category_lower %}
+                                <i class="fas fa-gamepad"></i>
+                            {% elif 'fashion' in category_lower or 'pakaian' in category_lower or 'baju' in category_lower %}
+                                <i class="fas fa-tshirt"></i>
+                            {% elif 'rumah' in category_lower or 'home' in category_lower or 'furniture' in category_lower %}
+                                <i class="fas fa-home"></i>
+                            {% elif 'elektronik' in category_lower or 'electronic' in category_lower %}
+                                <i class="fas fa-plug"></i>
+                            {% elif 'book' in category_lower or 'buku' in category_lower %}
+                                <i class="fas fa-book"></i>
+                            {% elif 'sport' in category_lower or 'olahraga' in category_lower %}
+                                <i class="fas fa-dumbbell"></i>
+                            {% elif 'food' in category_lower or 'makanan' in category_lower %}
+                                <i class="fas fa-utensils"></i>
+                            {% else %}
+                                <i class="fas fa-tag"></i>
+                            {% endif %}
+                        </div>
+                        <small>{{ category.name }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Belum ada kategori tersedia</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products -->
+<div class="phantom-section">
+    <h5 class="section-title">Produk Unggulan</h5>
+    <p class="mb-3">Produk pilihan terbaik untuk Anda</p>
+    
+    <div class="row">
+        {% if products %}
+            {% for product in products %}
+            <div class="col-6 col-md-3">
+                <a href="/product/{{ product.id }}" class="text-decoration-none">
+                    <div class="card product-card">
+                        <img src="{{ product.image_url or 'https://via.placeholder.com/200x180' }}" class="card-img-top product-image" alt="{{ product.name }}">
+                        <div class="card-body">
+                            <h6 class="card-title product-title">{{ product.name[:30] }}{% if product.name|length > 30 %}...{% endif %}</h6>
+                            <p class="product-price">Rp{{ "{:,.0f}".format(product.price).replace(",", ".") }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% set real_rating = product.get_real_rating() %}
+                                    {% set real_review_count = product.get_real_review_count() %}
+                                    {% if real_rating > 0 %}
+                                        <span class="rating"><i class="fas fa-star"></i> {{ real_rating }}</span>
+                                        <span class="review-count">({{ real_review_count }})</span>
+                                    {% else %}
+                                        <span class="rating text-muted"><i class="fas fa-star"></i> Belum ada rating</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% set real_sold_count = product.get_real_sold_count() %}
+                            {% if real_sold_count > 0 %}
+                                <p class="sold-count mt-1"><i class="fas fa-shopping-bag me-1"></i>{{ real_sold_count }} terjual</p>
+                            {% else %}
+                                <p class="sold-count mt-1 text-muted"><i class="fas fa-shopping-bag me-1"></i>Belum ada penjualan</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Belum ada produk tersedia</h5>
+                    <p class="text-muted">Silakan kembali lagi nanti untuk melihat produk terbaru</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Why Choose Us -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="section-title">Mengapa Memilih Kami?</h5>
+        <div class="row">
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-shipping-fast fa-2x text-primary mb-2"></i>
+                    <h6>Pengiriman Cepat</h6>
+                    <small class="text-muted">Gratis ongkir untuk pembelian di atas Rp100.000</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                    <h6>Produk Original</h6>
+                    <small class="text-muted">Jaminan 100% produk original dan bergaransi</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-headset fa-2x text-info mb-2"></i>
+                    <h6>Customer Service</h6>
+                    <small class="text-muted">Layanan pelanggan 24/7 siap membantu Anda</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-undo fa-2x text-warning mb-2"></i>
+                    <h6>Easy Return</h6>
+                    <small class="text-muted">Mudah mengembalikan barang dalam 7 hari</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

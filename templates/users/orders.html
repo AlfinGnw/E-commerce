@@ -1,0 +1,101 @@
+{% extends "users/base.html" %}
+
+{% block title %}Pesanan Saya - E-Commerce{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="fas fa-box me-2"></i>Pesanan Saya</h5>
+        <div id="ordersContainer">
+          <div class="text-center py-4" id="ordersLoading">
+            <div class="spinner-border text-success" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('user')||'{}');
+  if (!token || !user.id) {
+    window.location.href = '/';
+    return;
+  }
+
+  function fmtRp(v){ try {return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR'}).format(v);}catch(e){return 'Rp '+(v||0).toLocaleString('id-ID');} }
+  function statusLabel(s){ const map={pending:'Menunggu', processing:'Sedang dikemas', shipped:'Dikirim', delivered:'Diterima', cancelled:'Dibatalkan'}; return map[s]||s; }
+  function statusColor(s){ const map={pending:'warning', processing:'info', shipped:'primary', delivered:'success', cancelled:'danger'}; return map[s]||'secondary'; }
+
+  function variationSummary(item){
+    try{
+      let sv = item.selected_variations;
+      if (!sv) return '';
+      if (typeof sv === 'string') sv = JSON.parse(sv);
+      const parts = Object.entries(sv).map(([k,v])=>`${k}: ${v}`);
+      return parts.length? ` <small class="text-muted">(${parts.join(', ')})</small>`: '';
+    }catch(_){return ''}
+  }
+
+  function loadOrders(){
+    document.getElementById('ordersLoading')?.classList.remove('d-none');
+    fetch('/api/user/dashboard', { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r => r.ok ? r.json() : Promise.reject(r))
+      .then(data => renderOrders(data.orders||[]))
+      .catch(_ => {
+        document.getElementById('ordersContainer').innerHTML = '<div class="alert alert-danger">Gagal memuat pesanan</div>';
+      })
+      .finally(()=>{ const l=document.getElementById('ordersLoading'); if(l) l.classList.add('d-none'); });
+  }
+
+  function renderOrders(orders){
+    if (!orders.length){
+      document.getElementById('ordersContainer').innerHTML = '<div class="text-center py-4 text-muted">Belum ada pesanan</div>';
+      return;
+    }
+    const rows = orders.map(o => {
+      const it = (o.order_items && o.order_items[0]) || {};
+      const img = it.product_image_url ? `<img src="${it.product_image_url}" alt="${it.product_name||''}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;">` : '<div style="width:64px;height:64px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-image text-muted"></i></div>';
+      const proof = o.payment_method === 'Transfer' && o.payment_proof_url ? `<a class="btn btn-sm btn-outline-primary" target="_blank" href="${o.payment_proof_url}">Lihat Bukti</a>` : '';
+      const subtotal = (it.quantity && it.price) ? fmtRp(it.quantity * it.price) : '-';
+      return `
+        <div class="border rounded p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">#${o.id} • ${new Date(o.created_at).toLocaleString('id-ID')}</div>
+              <div><span class="badge bg-${statusColor(o.status)}">${statusLabel(o.status)}</span></div>
+            </div>
+            <div class="text-end">
+              <div class="fw-bold">${fmtRp(o.total_amount)}</div>
+              <div class="small text-muted">Total</div>
+            </div>
+          </div>
+          <hr/>
+          <div class="d-flex gap-3 align-items-center">
+            <div>${img}</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">${it.product_name || '-'}${variationSummary(it)}</div>
+              <div class="text-muted small">Qty: ${it.quantity || '-'} • Harga: ${fmtRp(it.price||0)} • Subtotal: ${subtotal}</div>
+              <div class="mt-2 d-flex gap-2 align-items-center">
+                <span class="badge bg-${o.payment_method==='Transfer'?'info':'success'}">${o.payment_method || '-'}</span>
+                ${proof}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('ordersContainer').innerHTML = rows;
+  }
+
+  // initial load + periodic refresh
+  loadOrders();
+  setInterval(loadOrders, 15000);
+})();
+</script>
+{% endblock %}

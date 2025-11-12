@@ -1,0 +1,362 @@
+{% extends "users/base.html" %}
+
+{% block title %}E-Commerce - Toko Online Terpercaya{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="discount-banner">
+            <h4><i class="fas fa-fire me-2"></i>Selamat Datang di E-Commerce!</h4>
+            <p class="mb-0">Temukan produk terbaik dengan harga terjangkau</p>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="section-title">Kategori Populer</h5>
+        <div class="row">
+            {% if categories %}
+                {% for category in categories %}
+                <div class="col-3 col-md-2">
+                    <div class="category-item">
+                        <div class="category-icon">
+                            {% set category_lower = category.name.lower() %}
+                            {% if 'laptop' in category_lower or 'komputer' in category_lower %}
+                                <i class="fas fa-laptop"></i>
+                            {% elif 'phone' in category_lower or 'smartphone' in category_lower or 'hp' in category_lower %}
+                                <i class="fas fa-mobile-alt"></i>
+                            {% elif 'audio' in category_lower or 'headphone' in category_lower or 'speaker' in category_lower %}
+                                <i class="fas fa-headphones"></i>
+                            {% elif 'gaming' in category_lower or 'game' in category_lower %}
+                                <i class="fas fa-gamepad"></i>
+                            {% elif 'fashion' in category_lower or 'pakaian' in category_lower or 'baju' in category_lower %}
+                                <i class="fas fa-tshirt"></i>
+                            {% elif 'rumah' in category_lower or 'home' in category_lower or 'furniture' in category_lower %}
+                                <i class="fas fa-home"></i>
+                            {% elif 'elektronik' in category_lower or 'electronic' in category_lower %}
+                                <i class="fas fa-plug"></i>
+                            {% elif 'book' in category_lower or 'buku' in category_lower %}
+                                <i class="fas fa-book"></i>
+                            {% elif 'sport' in category_lower or 'olahraga' in category_lower %}
+                                <i class="fas fa-dumbbell"></i>
+                            {% elif 'food' in category_lower or 'makanan' in category_lower %}
+                                <i class="fas fa-utensils"></i>
+                            {% else %}
+                                <i class="fas fa-tag"></i>
+                            {% endif %}
+                        </div>
+                        <small>{{ category.name }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Belum ada kategori tersedia</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products -->
+<div class="phantom-section">
+    <h5 class="section-title">Produk Unggulan</h5>
+    <p class="mb-3">Produk pilihan terbaik untuk Anda</p>
+    
+    <div class="row">
+        {% if products %}
+            {% for product in products %}
+            <div class="col-6 col-md-3">
+                <a href="/product/{{ product.id }}" class="text-decoration-none">
+                    <div class="card product-card">
+                        <img src="{{ product.image_url or 'https://via.placeholder.com/200x180' }}" class="card-img-top product-image" alt="{{ product.name }}">
+                        <div class="card-body">
+                            <h6 class="card-title product-title">{{ product.name[:30] }}{% if product.name|length > 30 %}...{% endif %}</h6>
+                            <p class="product-price">Rp{{ "{:,.0f}".format(product.price).replace(",", ".") }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% set real_rating = product.get_real_rating() %}
+                                    {% set real_review_count = product.get_real_review_count() %}
+                                    {% if real_rating > 0 %}
+                                        <span class="rating"><i class="fas fa-star"></i> {{ real_rating }}</span>
+                                        <span class="review-count">({{ real_review_count }})</span>
+                                    {% else %}
+                                        <span class="rating text-muted"><i class="fas fa-star"></i> Belum ada rating</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% set real_sold_count = product.get_real_sold_count() %}
+                            {% if real_sold_count > 0 %}
+                                <p class="sold-count mt-1"><i class="fas fa-shopping-bag me-1"></i>{{ real_sold_count }} terjual</p>
+                            {% else %}
+                                <p class="sold-count mt-1 text-muted"><i class="fas fa-shopping-bag me-1"></i>Belum ada penjualan</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Belum ada produk tersedia</h5>
+                    <p class="text-muted">Silakan kembali lagi nanti untuk melihat produk terbaru</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Why Choose Us -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="section-title">Mengapa Memilih Kami?</h5>
+        <div class="row">
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-shipping-fast fa-2x text-primary mb-2"></i>
+                    <h6>Pengiriman Cepat</h6>
+                    <small class="text-muted">Gratis ongkir untuk pembelian di atas Rp100.000</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                    <h6>Produk Original</h6>
+                    <small class="text-muted">Jaminan 100% produk original dan bergaransi</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-headset fa-2x text-info mb-2"></i>
+                    <h6>Customer Service</h6>
+                    <small class="text-muted">Layanan pelanggan 24/7 siap membantu Anda</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="text-center p-3">
+                    <i class="fas fa-undo fa-2x text-warning mb-2"></i>
+                    <h6>Easy Return</h6>
+                    <small class="text-muted">Mudah mengembalikan barang dalam 7 hari</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if there's a search parameter in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = urlParams.get('search');
+    
+    if (searchQuery) {
+        // Update search input with the query
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.value = searchQuery;
+        }
+        
+        // Show search results
+        showSearchResults(searchQuery);
+    }
+});
+
+function showSearchResults(query) {
+    // Hide other sections and show search results
+    const heroSection = document.querySelector('.discount-banner').closest('.row');
+    const categoriesSection = document.querySelector('.section-title').closest('.row');
+    const whyChooseSection = document.querySelector('.row.mb-4:last-child');
+    
+    if (heroSection) heroSection.style.display = 'none';
+    if (categoriesSection) categoriesSection.style.display = 'none';
+    if (whyChooseSection) whyChooseSection.style.display = 'none';
+    
+    // Create search results section
+    const searchResultsHtml = `
+        <div class="row mb-4" id="searchResults">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title mb-0">Hasil Pencarian untuk "${query}"</h5>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="clearSearch()">
+                        <i class="fas fa-times me-1"></i>Hapus Pencarian
+                    </button>
+                </div>
+                <div id="searchProductsContainer" class="row">
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">Mencari produk...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Insert search results after the main content
+    const mainContent = document.querySelector('.container-fluid');
+    if (mainContent) {
+        mainContent.insertAdjacentHTML('beforeend', searchResultsHtml);
+    }
+    
+    // Fetch search results
+    fetchSearchResults(query);
+}
+
+function fetchSearchResults(query) {
+    // Try multiple possible endpoints for search
+    const searchEndpoints = [
+        `/api/products?search=${encodeURIComponent(query)}`,
+        `/api/products/search?q=${encodeURIComponent(query)}`,
+        `/api/products?q=${encodeURIComponent(query)}`
+    ];
+    
+    // Try the first endpoint
+    fetch(searchEndpoints[0])
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Search API response:', data);
+            
+            // Handle different response formats
+            let products = [];
+            if (Array.isArray(data)) {
+                products = data;
+            } else if (data.products && Array.isArray(data.products)) {
+                products = data.products;
+            } else if (data.data && Array.isArray(data.data)) {
+                products = data.data;
+            }
+            
+            // Filter products locally if API doesn't filter
+            const filteredProducts = filterProductsLocally(products, query);
+            displaySearchResults(filteredProducts, query);
+        })
+        .catch(error => {
+            console.error('Error fetching search results:', error);
+            console.log('Trying fallback: fetch all products and filter locally');
+            
+            // Fallback: fetch all products and filter locally
+            fetchAllProductsAndFilter(query);
+        });
+}
+
+function filterProductsLocally(products, query) {
+    if (!query || query.trim() === '') {
+        return products;
+    }
+    
+    const searchTerm = query.toLowerCase().trim();
+    
+    return products.filter(product => {
+        const name = (product.name || '').toLowerCase();
+        const description = (product.description || '').toLowerCase();
+        const category = (product.category_name || '').toLowerCase();
+        
+        return name.includes(searchTerm) || 
+               description.includes(searchTerm) || 
+               category.includes(searchTerm);
+    });
+}
+
+function fetchAllProductsAndFilter(query) {
+    fetch('/api/products')
+        .then(response => response.json())
+        .then(data => {
+            console.log('Fallback API response:', data);
+            
+            let products = [];
+            if (Array.isArray(data)) {
+                products = data;
+            } else if (data.products && Array.isArray(data.products)) {
+                products = data.products;
+            } else if (data.data && Array.isArray(data.data)) {
+                products = data.data;
+            }
+            
+            const filteredProducts = filterProductsLocally(products, query);
+            displaySearchResults(filteredProducts, query);
+        })
+        .catch(error => {
+            console.error('Error fetching all products:', error);
+            displaySearchResults([], query);
+        });
+}
+
+function displaySearchResults(products, query) {
+    const container = document.getElementById('searchProductsContainer');
+    
+    console.log(`Displaying ${products.length} products for query: "${query}"`);
+    
+    if (products.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Tidak ada produk ditemukan</h5>
+                <p class="text-muted">Coba gunakan kata kunci yang berbeda</p>
+                <small class="text-muted">Kata kunci: "${query}"</small>
+            </div>
+        `;
+        return;
+    }
+    
+    const productsHtml = products.map(product => `
+        <div class="col-lg-3 col-md-4 col-6 mb-4">
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="${product.image_url || 'https://via.placeholder.com/200x200'}" class="product-image" alt="${product.name}">
+                </div>
+                <div class="product-info">
+                    <h6 class="product-name">${product.name}</h6>
+                    <div class="product-price">Rp${product.price.toLocaleString('id-ID')}</div>
+                    <div class="product-rating">
+                        <span class="rating-stars">★★★★☆</span>
+                        <span class="rating-count">(${product.reviews_count || 0})</span>
+                    </div>
+                    <a href="/users/product/${product.id}" class="btn btn-primary btn-sm w-100 mt-2">Lihat Detail</a>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    container.innerHTML = productsHtml;
+}
+
+function clearSearch() {
+    // Clear search input
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.value = '';
+    }
+    
+    // Remove search results
+    const searchResults = document.getElementById('searchResults');
+    if (searchResults) {
+        searchResults.remove();
+    }
+    
+    // Show hidden sections
+    const heroSection = document.querySelector('.discount-banner').closest('.row');
+    const categoriesSection = document.querySelector('.section-title').closest('.row');
+    const whyChooseSection = document.querySelector('.row.mb-4:last-child');
+    
+    if (heroSection) heroSection.style.display = 'block';
+    if (categoriesSection) categoriesSection.style.display = 'block';
+    if (whyChooseSection) whyChooseSection.style.display = 'block';
+    
+    // Update URL to remove search parameter
+    const url = new URL(window.location);
+    url.searchParams.delete('search');
+    window.history.replaceState({}, '', url);
+}
+</script>
+{% endblock %}
